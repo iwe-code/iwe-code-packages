@@ -31,7 +31,13 @@ def prepare(target, modules, composer):
         'def title() -> str:\n    return "Ada"\n', encoding="utf8"
     )
     subprocess.run(
-        [composer, "dump-autoload", "--no-plugins", "--no-scripts", "--quiet"],
+        [
+            shutil.which(composer) or composer,
+            "dump-autoload",
+            "--no-plugins",
+            "--no-scripts",
+            "--quiet",
+        ],
         cwd=target / "php",
         check=True,
     )

@@ -195,6 +195,29 @@ def check_diagnostics(client, uri, doc, scenario, capabilities):
     return False
 
 
+def server_command(server, adapter):
+    executable = server.get("program")
+    if not executable:
+        if os.name == "nt" and not adapter.suffix:
+            adapter = adapter.with_suffix(".exe")
+        return [str(adapter), *server["args"]]
+    program = shutil.which(executable)
+    if not program:
+        raise ValueError(f"Missing {executable}")
+    wrapper = Path(program)
+    if (
+        os.name == "nt"
+        and wrapper.suffix.lower() in {".cmd", ".bat"}
+        and server.get("npmPackage")
+    ):
+        package = wrapper.parent.parent / server["npmPackage"]
+        entry = json.loads((package / "package.json").read_text(encoding="utf8"))["bin"]
+        if isinstance(entry, dict):
+            entry = entry[executable]
+        return ["node", str(package / entry), *server["args"]]
+    return [program, *server["args"]]
+
+
 def check(project, scenarios, args, log):
     base = (args.projects / project).resolve()
     descriptor = (
@@ -205,11 +228,9 @@ def check(project, scenarios, args, log):
     )
     route = substitute(json.loads(descriptor.read_text())["routes"][0], base)
     server = route["server"]
-    executable = server.get("program")
-    program = shutil.which(executable) if executable else str(args.adapter)
-    if not program:
-        raise ValueError(f"Missing {executable}")
-    client = Client([program, *server["args"]], base, server.get("settings", {}), log)
+    client = Client(
+        server_command(server, args.adapter), base, server.get("settings", {}), log
+    )
     opened = set()
     ok = True
     try:
