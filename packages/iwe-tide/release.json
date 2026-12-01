@@ -1,0 +1,19 @@
+{
+  "id": "iwe-tide",
+  "kind": "theme",
+  "name": {
+    "en": "Tide",
+    "ru": "Прилив",
+    "es": "Marea"
+  },
+  "description": {
+    "en": "A coastal palette with light and dark variants.",
+    "ru": "Морская палитра со светлым и тёмным оформлением.",
+    "es": "Una paleta marina con variantes clara y oscura."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {}
+}

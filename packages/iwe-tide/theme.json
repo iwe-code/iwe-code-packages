@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "iwe-tide",
+  "name": "Tide",
+  "dark": {
+    "colors": {
+      "background": "#172729",
+      "sidebar": "#142225",
+      "text": "#EBF4F0",
+      "primary": "#226A66",
+      "blue": "#74D6CC",
+      "syntax-keyword": "#A4D1FA",
+      "code-background": "#112023"
+    }
+  },
+  "light": {
+    "colors": {
+      "background": "#F4FAF8",
+      "sidebar": "#E5F1EE",
+      "text": "#182E31",
+      "primary": "#246762",
+      "blue": "#14675F",
+      "syntax-keyword": "#4B578F",
+      "code-background": "#F9FCFA"
+    }
+  }
+}
