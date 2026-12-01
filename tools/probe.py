@@ -89,7 +89,7 @@ class Client:
     def notification(self, msg):
         if msg["method"] == "textDocument/publishDiagnostics":
             params = msg["params"]
-            self.diagnostics[file_path(params["uri"])] = params["diagnostics"]
+            self.diagnostics[file_path(params["uri"])] = params
         if "id" in msg:
             result = None
             if msg["method"] == "workspace/configuration":
@@ -166,6 +166,7 @@ def check_diagnostics(client, uri, doc, scenario, capabilities):
         }
     )
     messages = []
+    reported_uri = uri
     deadline = time.monotonic() + 22
     while time.monotonic() < deadline:
         if capabilities.get("diagnosticProvider"):
@@ -182,9 +183,13 @@ def check_diagnostics(client, uri, doc, scenario, capabilities):
                     client.notification(event)
             except queue.Empty:
                 pass
-            reports = client.diagnostics.get(file_path(uri), [])
+            publication = client.diagnostics.get(file_path(uri), {})
+            reported_uri = publication.get("uri", uri)
+            reports = publication.get("diagnostics", [])
         messages = [item.get("message", "") for item in reports]
         if any(needle in msg.lower() for msg in messages):
+            if reported_uri != uri:
+                print("Diagnostic URI", scenario["project"], uri, "->", reported_uri)
             print(
                 "PASS",
                 scenario["project"],
