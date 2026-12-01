@@ -34,6 +34,7 @@ class Client:
         self.messages = queue.Queue()
         threading.Thread(target=self.receive, daemon=True).start()
         self.sequence = 0
+        self.diagnostics = {}
 
     def receive(self):
         stream = self.process.stdout
@@ -67,24 +68,30 @@ class Client:
             if msg is None:
                 raise RuntimeError("Language server exited")
             if "method" in msg:
-                if "id" in msg:
-                    result = None
-                    if msg["method"] == "workspace/configuration":
-                        result = []
-                        for item in msg["params"]["items"]:
-                            section = self.settings
-                            for key in item.get("section", "").split("."):
-                                if key:
-                                    section = (section or {}).get(key)
-                            result.append(section)
-                    if msg["method"] == "workspace/workspaceFolders":
-                        result = [{"uri": self.root.as_uri(), "name": self.root.name}]
-                    self.send({"id": msg["id"], "result": result})
+                self.notification(msg)
             elif msg.get("id") == self.sequence:
                 if "error" in msg:
                     raise RuntimeError(msg["error"].get("message"))
                 return msg.get("result")
         raise TimeoutError(method)
+
+    def notification(self, msg):
+        if msg["method"] == "textDocument/publishDiagnostics":
+            params = msg["params"]
+            self.diagnostics[params["uri"]] = params["diagnostics"]
+        if "id" in msg:
+            result = None
+            if msg["method"] == "workspace/configuration":
+                result = []
+                for item in msg["params"]["items"]:
+                    section = self.settings
+                    for key in item.get("section", "").split("."):
+                        if key:
+                            section = (section or {}).get(key)
+                    result.append(section)
+            if msg["method"] == "workspace/workspaceFolders":
+                result = [{"uri": self.root.as_uri(), "name": self.root.name}]
+            self.send({"id": msg["id"], "result": result})
 
     def stop(self):
         self.process.terminate()
@@ -120,6 +127,74 @@ def substitute(value, root):
     return value
 
 
+def check_diagnostics(client, uri, doc, scenario, capabilities):
+    needle = scenario["message"].lower()
+    changed = doc.replace(scenario["replace"], scenario["with"], 1)
+    if changed == doc:
+        raise ValueError("Invalid diagnostic fixture")
+    client.diagnostics.pop(uri, None)
+    edit = {"text": changed}
+    synchronization = capabilities.get("textDocumentSync", 0)
+    if isinstance(synchronization, dict):
+        synchronization = synchronization.get("change")
+    if synchronization == 2:
+        edit["range"] = {
+            "start": {"line": 0, "character": 0},
+            "end": {
+                "line": doc.count("\n"),
+                "character": len(doc.split("\n")[-1].encode("utf-16-le")) // 2,
+            },
+        }
+    client.send(
+        {
+            "method": METHOD + "didChange",
+            "params": {
+                "textDocument": {"uri": uri, "version": 2},
+                "contentChanges": [edit],
+            },
+        }
+    )
+    messages = []
+    deadline = time.monotonic() + 22
+    while time.monotonic() < deadline:
+        if capabilities.get("diagnosticProvider"):
+            result = client.request(
+                METHOD + "diagnostic", {"textDocument": {"uri": uri}}
+            )
+            reports = (result or {}).get("items", [])
+        else:
+            try:
+                event = client.messages.get(timeout=0.5)
+                if event is None:
+                    raise RuntimeError("Server exited")
+                if "method" in event:
+                    client.notification(event)
+            except queue.Empty:
+                pass
+            reports = client.diagnostics.get(uri, [])
+        messages = [item.get("message", "") for item in reports]
+        if any(needle in msg.lower() for msg in messages):
+            print(
+                "PASS",
+                scenario["project"],
+                "unsaved diagnostic",
+                scenario["message"],
+                flush=True,
+            )
+            return True
+        if capabilities.get("diagnosticProvider"):
+            time.sleep(0.2)
+    print(
+        "FAIL",
+        scenario["project"],
+        "unsaved diagnostic",
+        scenario["message"],
+        messages[:6],
+        flush=True,
+    )
+    return False
+
+
 def check(project, scenarios, args, log):
     base = (args.projects / project).resolve()
     descriptor = (
@@ -138,7 +213,7 @@ def check(project, scenarios, args, log):
     opened = set()
     ok = True
     try:
-        client.request(
+        initialized = client.request(
             "initialize",
             {
                 "processId": os.getpid(),
@@ -150,12 +225,14 @@ def check(project, scenarios, args, log):
                     "textDocument": {
                         "completion": {"completionItem": {"snippetSupport": False}},
                         "definition": {"linkSupport": True},
+                        "publishDiagnostics": {"versionSupport": True},
                     },
                 },
                 "initializationOptions": server.get("initializationOptions", {}),
             },
         )
         client.send({"method": "initialized", "params": {}})
+        capabilities = initialized.get("capabilities", {})
         for scenario in scenarios:
             source = base / scenario["file"]
             uri = source.as_uri()
@@ -176,6 +253,10 @@ def check(project, scenarios, args, log):
                         },
                     }
                 )
+            if scenario["method"] == "diagnostic":
+                if not check_diagnostics(client, uri, doc, scenario, capabilities):
+                    ok = False
+                continue
             offset = doc.index(scenario["marker"]) + scenario["offset"]
             before = doc[:offset]
             position = {
@@ -186,10 +267,10 @@ def check(project, scenarios, args, log):
             expected = scenario.get("target") or scenario.get("label")
             got = []
             for _ in range(6):
-                result = client.request(
-                    METHOD + method,
-                    {"textDocument": {"uri": uri}, "position": position},
-                )
+                params = {"textDocument": {"uri": uri}, "position": position}
+                if method == "references":
+                    params["context"] = {"includeDeclaration": False}
+                result = client.request(METHOD + method, params)
                 if method == "completion":
                     items = (
                         (result or [])
@@ -258,7 +339,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("only", nargs="*")
     args = parser.parse_args()
-    scenarios = json.loads((ROOT / "tests/scenarios.json").read_text())
+    scenarios = json.loads((ROOT / "tests/scenarios.json").read_text()) + json.loads(
+        (ROOT / "tests/analysis.json").read_text()
+    )
     failed = []
     for project in args.only or list(dict.fromkeys(s["project"] for s in scenarios)):
         try:

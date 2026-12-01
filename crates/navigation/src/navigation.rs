@@ -66,7 +66,7 @@ fn tokens(text: &str, framework: Framework) -> Vec<Token<'_>> {
                 .map_or(bytes.len() - start, |n| n + 2);
             continue;
         }
-        let quoted = byte == 34 || byte == 39;
+        let quoted = matches!(byte, b'"' | b'\'') || (framework == Framework::Next && byte == b'`');
         if quoted {
             at += 1;
             let triple =
@@ -95,7 +95,7 @@ fn tokens(text: &str, framework: Framework) -> Vec<Token<'_>> {
             out.push(Token {
                 value: &text[begin..at],
                 start: begin,
-                literal: !triple && !escaped,
+                literal: !triple && !escaped && byte != b'`',
             });
             at += if triple { 3 } else { 1 };
         } else {
@@ -384,10 +384,14 @@ impl Project {
                     return None;
                 }
                 if self.framework == Framework::Laravel {
+                    let path = name.replace('.', "/");
+                    if path.split('/').any(str::is_empty) || !valid_relative(&path) {
+                        return None;
+                    }
                     let file = self
                         .root
                         .join("resources/views")
-                        .join(format!("{}.blade.php", name.replace('.', "/")));
+                        .join(format!("{path}.blade.php"));
                     if file.is_file() {
                         hits.insert((file, 0, 0));
                     }

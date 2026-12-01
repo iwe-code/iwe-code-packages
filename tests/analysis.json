@@ -1,0 +1,130 @@
+[
+  {
+    "project": "typescript",
+    "file": "src/profile.ts",
+    "method": "references",
+    "marker": "const profile",
+    "offset": 8,
+    "target": "src/app.ts"
+  },
+  {
+    "project": "react",
+    "file": "src/UserCard.tsx",
+    "method": "references",
+    "marker": "function UserCard",
+    "offset": 12,
+    "target": "src/App.tsx"
+  },
+  {
+    "project": "vue",
+    "file": "src/App.vue",
+    "method": "references",
+    "marker": "import UserCard",
+    "offset": 10,
+    "target": "src/App.vue"
+  },
+  {
+    "project": "svelte",
+    "file": "src/App.svelte",
+    "method": "references",
+    "marker": "import UserCard",
+    "offset": 10,
+    "target": "src/App.svelte"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.ts",
+    "method": "references",
+    "marker": "title =",
+    "offset": 1,
+    "target": "src/app.html"
+  },
+  {
+    "project": "python",
+    "file": "src/card.py",
+    "method": "references",
+    "marker": "class Card",
+    "offset": 7,
+    "target": "src/app.py"
+  },
+  {
+    "project": "go",
+    "file": "profile/user.go",
+    "method": "references",
+    "marker": "type User",
+    "offset": 6,
+    "target": "cmd/main.go"
+  },
+  {
+    "project": "php",
+    "file": "src/UserCard.php",
+    "method": "references",
+    "marker": "class UserCard",
+    "offset": 8,
+    "target": "app.php"
+  },
+  {
+    "project": "typescript",
+    "file": "src/app.ts",
+    "method": "diagnostic",
+    "replace": "profile.displayName",
+    "with": "profile.unknownMember",
+    "message": "unknownMember"
+  },
+  {
+    "project": "react",
+    "file": "src/App.tsx",
+    "method": "diagnostic",
+    "replace": "displayName=\"Ada\"",
+    "with": "displayName={42}",
+    "message": "string"
+  },
+  {
+    "project": "vue",
+    "file": "src/App.vue",
+    "method": "diagnostic",
+    "replace": "displayName=\"Ada\"",
+    "with": ":displayName=\"42\"",
+    "message": "string"
+  },
+  {
+    "project": "svelte",
+    "file": "src/App.svelte",
+    "method": "diagnostic",
+    "replace": "displayName=\"Ada\"",
+    "with": "displayName={42}",
+    "message": "string"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "diagnostic",
+    "replace": "=\"title\"",
+    "with": "=\"unknownMember\"",
+    "message": "unknownMember"
+  },
+  {
+    "project": "python",
+    "file": "src/app.py",
+    "method": "diagnostic",
+    "replace": "Card().display_name",
+    "with": "Card().unknown_member",
+    "message": "unknown_member"
+  },
+  {
+    "project": "go",
+    "file": "cmd/main.go",
+    "method": "diagnostic",
+    "replace": "}.Name",
+    "with": "}.UnknownMember",
+    "message": "UnknownMember"
+  },
+  {
+    "project": "php",
+    "file": "app.php",
+    "method": "diagnostic",
+    "replace": "new UserCard()",
+    "with": "new UndefinedIweClass()",
+    "message": "UndefinedIweClass"
+  }
+]

@@ -66,5 +66,6 @@ autoloader.
 
 Build the native adapter with `make build`. Place the language servers and a compatible Go toolchain
 on PATH. Run `python3 tools/probe.py TEMP/projects`. The probe checks each actual location or
-suggestion against `tests/scenarios.json`. IWE runtime checks use these same projects to verify
-routing through the editor.
+suggestion against `tests/scenarios.json`. Additional scenarios in `tests/analysis.json` check
+symbol references and diagnostics after unsaved edits. IWE runtime checks use these same projects to
+verify routing through the editor.
