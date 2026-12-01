@@ -15,6 +15,11 @@ on:
         description: Run the official scenarios through the pinned IWE editor
         type: boolean
         default: false
+      platform:
+        description: Operating system to verify
+        type: choice
+        default: both
+        options: [both, windows, linux]
 
 permissions:
   contents: read
@@ -24,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: ${{ fromJSON(inputs.platform == 'windows' && '["windows-2022"]' || inputs.platform == 'linux' && '["ubuntu-24.04"]' || '["ubuntu-24.04","windows-2022"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     env:
@@ -79,6 +84,17 @@ jobs:
         run: |
           bash ../editor/.github/scripts/with-ubuntu-apt.sh sudo apt-get install -y \
             pkg-config libx11-dev libxkbcommon-dev libwayland-dev libudev-dev
+      - name: Select the Windows build tools for IWE
+        if: inputs.editor && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $native = Get-Command perl.exe -All | Where-Object {
+            (& $_.Source -MIPC::Cmd -MLocale::Maketext::Simple -e 'print $^O' 2>$null) -eq 'MSWin32'
+          } | Select-Object -First 1
+          if (!$native) { throw 'The MSVC OpenSSL build requires a native Windows Perl with IPC::Cmd.' }
+          Split-Path $native.Source | Out-File -Append $env:GITHUB_PATH
+          'RUSTFLAGS=-C target-feature=+crt-static' | Out-File -Append $env:GITHUB_ENV
+          'CARGO_BUILD_TARGET=x86_64-pc-windows-msvc' | Out-File -Append $env:GITHUB_ENV
       - name: Cache editor build dependencies
         if: inputs.editor
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
@@ -90,6 +106,7 @@ jobs:
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" vue svelte react typescript python go php django laravel next
       - name: Verify the IWE client and platform shortcut
         if: inputs.editor
+        shell: pwsh
         run: python tools/check_editor.py node22 --editor ../editor
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -100,4 +117,5 @@ jobs:
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" angular
       - name: Verify Angular templates through the IWE client
         if: inputs.editor
+        shell: pwsh
         run: python tools/check_editor.py angular --editor ../editor
