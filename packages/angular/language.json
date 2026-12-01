@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "angular",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "ts": "typescript",
+        "html": "html"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "@angular/core"
+      ],
+      "priority": 20,
+      "server": {
+        "program": "ngserver",
+        "args": [
+          "--stdio",
+          "--tsProbeLocations",
+          "${root}",
+          "--ngProbeLocations",
+          "${root}"
+        ],
+        "npmPackage": "@angular/language-server"
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+"""Build one versioned release asset and its catalog record."""
+
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGETS = (
+    "linux-x86",
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-x86_64",
+    "macos-aarch64",
+    "windows-x86",
+    "windows-x86_64",
+)
+
+
+def add(archive, name, content):
+    member = tarfile.TarInfo(name)
+    member.size = len(content)
+    member.mode = 0o644
+    archive.addfile(member, io.BytesIO(content))
+
+
+def pack(package_id, binaries, targets, signer, output, repository, unsigned):
+    if package_id not in {p.name for p in (ROOT / "packages").iterdir() if p.is_dir()}:
+        raise ValueError("Unknown package")
+    package = ROOT / "packages" / package_id
+    release = json.loads((package / "release.json").read_text(encoding="utf8"))
+    if release["id"] != package_id:
+        raise ValueError("Package ID mismatch")
+    version = release["version"]
+    kind = release["kind"]
+    tag = f"{package_id}-v{version}"
+    output.mkdir(parents=True, exist_ok=True)
+    ext = {"language": "iwe-language", "module": "iwe-module", "theme": "json"}[kind]
+    file = output / f"{package_id}-{version}.{ext}"
+    platforms = ["all"]
+    with tempfile.TemporaryDirectory(dir=output) as tmp:
+        staged = Path(tmp) / file.name
+        if kind == "theme":
+            source = package / "theme.json"
+            theme = json.loads(source.read_text(encoding="utf8"))
+            if theme["id"] != package_id or theme["version"] != 1:
+                raise ValueError("Invalid theme identity")
+            shutil.copyfile(source, staged)
+        else:
+            entry = {}
+            payload = {}
+            manifest = {
+                "id": package_id,
+                "version": version,
+                "minAppVersion": release["minAppVersion"],
+            }
+            binary = None
+            if kind == "language":
+                profile = (package / "language.json").read_bytes()
+                descriptor = json.loads(profile)
+                if descriptor["id"] != package_id or descriptor["version"] != version:
+                    raise ValueError("Descriptor identity mismatch")
+                payload["assets/language.json"] = profile
+                if any(
+                    not route["server"].get("program") for route in descriptor["routes"]
+                ):
+                    binary = "iwe-framework-navigation"
+            else:
+                manifest.update(
+                    api=1,
+                    placement="bottom",
+                    permissions=[],
+                    name=release["name"],
+                    description=release["description"],
+                )
+                binary = "iwe-counter"
+            if binary:
+                if not targets:
+                    raise ValueError("Specify targets for this package")
+                platforms = sorted(set(targets))
+                for target in platforms:
+                    if target not in TARGETS:
+                        raise ValueError("Unknown target")
+                    exe = binary + (".exe" if target.startswith("windows-") else "")
+                    payload[f"binaries/{target}/{exe}"] = (
+                        binaries / target / exe
+                    ).read_bytes()
+                    entry[target] = exe
+            manifest["entry"] = entry
+            manifest["digests"] = {
+                name: hashlib.sha256(content).hexdigest()
+                for name, content in payload.items()
+            }
+            with (
+                staged.open("wb") as stream,
+                gzip.GzipFile(
+                    fileobj=stream, mode="wb", filename="", mtime=0
+                ) as zipped,
+                tarfile.open(
+                    mode="w", fileobj=zipped, format=tarfile.USTAR_FORMAT
+                ) as archive,
+            ):
+                add(
+                    archive,
+                    "manifest.json",
+                    json.dumps(manifest, separators=(",", ":")).encode(),
+                )
+                for name, content in sorted(payload.items()):
+                    add(archive, name, content)
+            if unsigned:
+                file = file.with_suffix(file.suffix + ".unsigned")
+            else:
+                if signer is None:
+                    raise ValueError(
+                        "Provide the IWE checkout for its module release signer"
+                    )
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(signer / ".github/scripts/sign-module.py"),
+                        str(staged),
+                    ],
+                    check=True,
+                )
+        staged.replace(file)
+    if not unsigned or kind == "theme":
+        record = dict(
+            release,
+            platforms=platforms,
+            source=f"https://github.com/{repository}",
+            url=f"https://github.com/{repository}/releases/download/{tag}/{file.name}",
+            sha256=hashlib.sha256(file.read_bytes()).hexdigest(),
+        )
+        (output / f"{tag}.catalog.json").write_text(
+            json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
+        )
+    return file
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package")
+    parser.add_argument("--binary-dir", type=Path, default=ROOT / ".build")
+    parser.add_argument("--target", choices=TARGETS, action="append")
+    parser.add_argument("--iwe", type=Path)
+    parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    parser.add_argument("--repository", default="iwe-code/iwe-code-packages")
+    parser.add_argument(
+        "--unsigned",
+        action="store_true",
+        help="Create a local development archive without a release record",
+    )
+    args = parser.parse_args()
+    print(
+        pack(
+            args.package,
+            args.binary_dir,
+            args.target,
+            args.iwe,
+            args.output,
+            args.repository,
+            args.unsigned,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

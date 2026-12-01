@@ -1,0 +1,29 @@
+{
+  "id": "laravel",
+  "kind": "language",
+  "name": {
+    "en": "Laravel",
+    "ru": "Laravel",
+    "es": "Laravel"
+  },
+  "description": {
+    "en": "Open Blade templates and named routes.",
+    "ru": "Открывайте шаблоны Blade и именованные маршруты.",
+    "es": "Abre plantillas Blade y rutas con nombre."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {
+    "php": "0.1.0"
+  },
+  "detect": {
+    "rootFiles": [
+      "artisan"
+    ],
+    "extensions": [
+      "php"
+    ]
+  }
+}

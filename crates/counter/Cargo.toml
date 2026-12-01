@@ -1,0 +1,11 @@
+[package]
+name = "iwe-counter"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

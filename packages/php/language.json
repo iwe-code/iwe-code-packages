@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "php",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "php": "php",
+        "phtml": "php"
+      },
+      "rootFiles": [
+        "composer.json"
+      ],
+      "server": {
+        "program": "intelephense",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "intelephense"
+      }
+    }
+  ]
+}

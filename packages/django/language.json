@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "django",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "py": "python",
+        "html": "html"
+      },
+      "rootFiles": [
+        "manage.py"
+      ],
+      "methods": [
+        "textDocument/definition"
+      ],
+      "priority": 50,
+      "server": {
+        "args": [
+          "django"
+        ]
+      }
+    }
+  ]
+}

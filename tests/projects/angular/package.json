@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "dependencies": {
+    "@angular/common": "19.2.15",
+    "@angular/core": "19.2.15",
+    "typescript": "5.8.3"
+  }
+}

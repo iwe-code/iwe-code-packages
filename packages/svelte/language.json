@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "svelte",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "svelte": "svelte"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "svelte"
+      ],
+      "priority": 20,
+      "server": {
+        "program": "svelteserver",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "svelte-language-server"
+      }
+    }
+  ]
+}

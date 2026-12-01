@@ -1,0 +1,33 @@
+{
+  "id": "next",
+  "kind": "language",
+  "name": {
+    "en": "Next.js",
+    "ru": "Next.js",
+    "es": "Next.js"
+  },
+  "description": {
+    "en": "Open App Router pages from literal Link destinations.",
+    "ru": "Открывайте страницы App Router по явно указанному пути в Link.",
+    "es": "Abre páginas de App Router desde rutas literales en Link."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {
+    "react": "0.1.0"
+  },
+  "detect": {
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "next"
+    ],
+    "extensions": [
+      "tsx",
+      "jsx"
+    ]
+  }
+}

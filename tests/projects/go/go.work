@@ -1,0 +1,8 @@
+go 1.23.0
+
+use (
+	./cmd
+	./profile
+)
+
+replace example.test/profile v0.0.0 => ./profile

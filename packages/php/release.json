@@ -1,0 +1,28 @@
+{
+  "id": "php",
+  "kind": "language",
+  "name": {
+    "en": "PHP",
+    "ru": "PHP",
+    "es": "PHP"
+  },
+  "description": {
+    "en": "Navigate PHP classes and Composer dependencies.",
+    "ru": "Переходите к классам PHP и зависимостям Composer.",
+    "es": "Navega por las clases PHP y las dependencias de Composer."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {},
+  "detect": {
+    "rootFiles": [
+      "composer.json"
+    ],
+    "extensions": [
+      "php",
+      "phtml"
+    ]
+  }
+}

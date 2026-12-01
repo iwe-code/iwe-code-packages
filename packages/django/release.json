@@ -1,0 +1,30 @@
+{
+  "id": "django",
+  "kind": "language",
+  "name": {
+    "en": "Django",
+    "ru": "Django",
+    "es": "Django"
+  },
+  "description": {
+    "en": "Open Django templates and named routes.",
+    "ru": "Открывайте шаблоны и именованные маршруты Django.",
+    "es": "Abre plantillas y rutas con nombre de Django."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {
+    "python": "0.1.0"
+  },
+  "detect": {
+    "rootFiles": [
+      "manage.py"
+    ],
+    "extensions": [
+      "py",
+      "html"
+    ]
+  }
+}

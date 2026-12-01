@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "typescript",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "ts": "typescript",
+        "tsx": "typescriptreact",
+        "js": "javascript",
+        "jsx": "javascriptreact",
+        "mjs": "javascript",
+        "cjs": "javascript",
+        "mts": "typescript",
+        "cts": "typescript"
+      },
+      "rootFiles": [
+        "tsconfig.json",
+        "jsconfig.json",
+        "package.json"
+      ],
+      "server": {
+        "program": "typescript-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "typescript-language-server"
+      }
+    }
+  ]
+}

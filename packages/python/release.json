@@ -1,0 +1,32 @@
+{
+  "id": "python",
+  "kind": "language",
+  "name": {
+    "en": "Python",
+    "ru": "Python",
+    "es": "Python"
+  },
+  "description": {
+    "en": "Complete Python code using the project interpreter.",
+    "ru": "Дополняйте код Python с учётом окружения проекта.",
+    "es": "Completa código Python con el intérprete del proyecto."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {},
+  "detect": {
+    "rootFiles": [
+      "pyproject.toml",
+      "pyrightconfig.json",
+      "setup.py",
+      "requirements.txt",
+      "manage.py"
+    ],
+    "extensions": [
+      "py",
+      "pyi"
+    ]
+  }
+}

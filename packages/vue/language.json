@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "vue",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "vue": "vue"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "vue"
+      ],
+      "priority": 20,
+      "server": {
+        "program": "vue-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "@vue/language-server",
+        "initializationOptions": {
+          "typescript": {
+            "tsdk": "${typescriptSdk}"
+          },
+          "vue": {
+            "hybridMode": false
+          }
+        }
+      }
+    }
+  ]
+}

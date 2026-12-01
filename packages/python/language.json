@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "python",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "py": "python",
+        "pyi": "python"
+      },
+      "rootFiles": [
+        "pyproject.toml",
+        "pyrightconfig.json",
+        "setup.py",
+        "requirements.txt",
+        "manage.py"
+      ],
+      "server": {
+        "program": "pyright-langserver",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "pyright",
+        "settings": {
+          "python": {
+            "pythonPath": "${pythonInterpreter}"
+          }
+        }
+      }
+    }
+  ]
+}

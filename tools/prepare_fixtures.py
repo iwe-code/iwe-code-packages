@@ -1,0 +1,46 @@
+"""Prepare isolated fixture projects for real language servers."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def prepare(target, modules, composer):
+    shutil.copytree(ROOT / "tests/projects", target)
+    for name in ("vue", "svelte", "angular", "typescript", "react", "next"):
+        (target / name / "node_modules").symlink_to(
+            modules.resolve(), target_is_directory=True
+        )
+    env = target / "python/.venv"
+    subprocess.run(
+        [sys.executable, "-m", "venv", "--without-pip", str(env)], check=True
+    )
+    python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    site = subprocess.check_output(
+        [str(python), "-c", "import sysconfig;print(sysconfig.get_path('purelib'))"],
+        text=True,
+    ).strip()
+    folder = Path(site) / "iwe_fixture_dependency"
+    folder.mkdir()
+    (folder / "__init__.py").write_text(
+        'def title() -> str:\n    return "Ada"\n', encoding="utf8"
+    )
+    subprocess.run(
+        [composer, "dump-autoload", "--no-plugins", "--no-scripts", "--quiet"],
+        cwd=target / "php",
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("target", type=Path)
+    p.add_argument("--node-modules", type=Path, required=True)
+    p.add_argument("--composer", default="composer")
+    args = p.parse_args()
+    prepare(args.target, args.node_modules, args.composer)

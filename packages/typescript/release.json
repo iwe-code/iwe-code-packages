@@ -1,0 +1,36 @@
+{
+  "id": "typescript",
+  "kind": "language",
+  "name": {
+    "en": "TypeScript and JavaScript",
+    "ru": "TypeScript и JavaScript",
+    "es": "TypeScript y JavaScript"
+  },
+  "description": {
+    "en": "Navigate imports and complete JavaScript and TypeScript code.",
+    "ru": "Переходите по импортам и дополняйте код JavaScript и TypeScript.",
+    "es": "Navega por importaciones y completa código JavaScript y TypeScript."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {},
+  "detect": {
+    "rootFiles": [
+      "tsconfig.json",
+      "jsconfig.json",
+      "package.json"
+    ],
+    "extensions": [
+      "ts",
+      "tsx",
+      "js",
+      "jsx",
+      "mjs",
+      "cjs",
+      "mts",
+      "cts"
+    ]
+  }
+}

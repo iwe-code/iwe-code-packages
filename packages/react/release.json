@@ -1,0 +1,33 @@
+{
+  "id": "react",
+  "kind": "language",
+  "name": {
+    "en": "React",
+    "ru": "React",
+    "es": "React"
+  },
+  "description": {
+    "en": "Use the TypeScript service in React components.",
+    "ru": "Используйте TypeScript для работы с компонентами React.",
+    "es": "Utiliza TypeScript en componentes React."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {
+    "typescript": "0.1.0"
+  },
+  "detect": {
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "react"
+    ],
+    "extensions": [
+      "jsx",
+      "tsx"
+    ]
+  }
+}

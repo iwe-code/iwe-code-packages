@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "next",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "tsx": "typescriptreact",
+        "jsx": "javascriptreact"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "next"
+      ],
+      "methods": [
+        "textDocument/definition"
+      ],
+      "priority": 50,
+      "server": {
+        "args": [
+          "next"
+        ]
+      }
+    }
+  ]
+}

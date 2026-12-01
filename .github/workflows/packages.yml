@@ -1,0 +1,112 @@
+name: Official packages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        required: true
+        type: choice
+        options: [
+          angular,
+          django,
+          go,
+          iwe-counter,
+          iwe-tide,
+          laravel,
+          next,
+          php,
+          python,
+          react,
+          svelte,
+          typescript,
+          vue,
+        ]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dprint/check@371a959e3c77f34a76a03d2c50df2e3f2302d016 # v2.6
+        with:
+          dprint-version: 0.64.3
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e4333 # v6.1.0
+        id: audit
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: packages-audit-0.22.2
+      - if: steps.audit.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --version 0.22.2 --locked
+      - run: cargo audit --file Cargo.lock
+      - run: make code-check
+      - run: make build
+
+  native:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: aarch64-apple-darwin, id: macos-aarch64 }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, id: macos-x86_64 }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, id: linux-x86_64 }
+          - { os: ubuntu-22.04, target: i686-unknown-linux-gnu, id: linux-x86 }
+          - { os: windows-2022, target: x86_64-pc-windows-msvc, id: windows-x86_64 }
+          - { os: windows-2022, target: i686-pc-windows-msvc, id: windows-x86 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.id == 'linux-x86'
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib
+      - run: rustup target add ${{ matrix.target }}
+      - run: cargo build --workspace --locked --release --target ${{ matrix.target }}
+      - run: cargo test --workspace --locked --target ${{ matrix.target }}
+      - run: python tools/assemble.py ${{ matrix.id }} target/${{ matrix.target }}/release
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: ${{ matrix.id }}
+          path: .build/${{ matrix.id }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: native
+    environment: releases
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: iwe-code/iwe-code
+          ref: a93747a1e22a8f22fd7c28d8d57ac083743cc169
+          path: .build/signer
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: .build
+      - name: Package and sign
+        env:
+          PACKAGE: ${{ inputs.package }}
+          IWE_MODULE_SIGNING_KEY: ${{ secrets.IWE_MODULE_SIGNING_KEY }}
+        run: |
+          python3 tools/package.py "$PACKAGE" --iwe .build/signer \
+            --target macos-aarch64 --target macos-x86_64 \
+            --target linux-x86_64 --target linux-x86 --target windows-x86_64 --target windows-x86
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          VERSION=$(jq -r .version "packages/$PACKAGE/release.json")
+          TAG="$PACKAGE-v$VERSION"
+          jq -r .description.en "dist/$TAG.catalog.json" > .build/release-notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$PACKAGE $VERSION" \
+            --notes-file .build/release-notes.md dist/*

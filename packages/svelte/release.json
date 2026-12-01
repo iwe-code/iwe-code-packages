@@ -1,0 +1,32 @@
+{
+  "id": "svelte",
+  "kind": "language",
+  "name": {
+    "en": "Svelte",
+    "ru": "Svelte",
+    "es": "Svelte"
+  },
+  "description": {
+    "en": "Navigate Svelte components and complete their properties.",
+    "ru": "Переходите к компонентам Svelte и дополняйте их свойства.",
+    "es": "Navega por los componentes Svelte y completa sus propiedades."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "IWE Code",
+  "minAppVersion": "1.6.7",
+  "dependencies": {
+    "typescript": "0.1.0"
+  },
+  "detect": {
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "svelte"
+    ],
+    "extensions": [
+      "svelte"
+    ]
+  }
+}

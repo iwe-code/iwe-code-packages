@@ -1,0 +1,479 @@
+//! Resolve literal component routes, template names, and named routes inside the active project.
+
+use serde_json::{Value, json};
+use std::{
+    collections::{BTreeSet, HashMap},
+    fs,
+    path::{Component, Path, PathBuf},
+};
+use url::Url;
+use walkdir::WalkDir;
+
+const MAX_FILE: usize = 2 * 1024 * 1024;
+const MAX_OPEN: usize = 80;
+const SCAN_LIMIT: usize = 24_000;
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Framework {
+    Next,
+    Django,
+    Laravel,
+}
+
+pub(super) struct Project {
+    framework: Framework,
+    root: PathBuf,
+    open: HashMap<PathBuf, String>,
+}
+
+#[derive(Clone, Copy)]
+struct Token<'a> {
+    value: &'a str,
+    start: usize,
+    literal: bool,
+}
+
+enum Link<'a> {
+    Page(&'a str),
+    Template(&'a str),
+    Route(&'a str),
+}
+
+fn tokens(text: &str, framework: Framework) -> Vec<Token<'_>> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at < bytes.len() {
+        let start = at;
+        let byte = bytes[at];
+        if byte.is_ascii_whitespace() {
+            at += 1;
+            continue;
+        }
+        if (framework != Framework::Next && byte == b'#')
+            || (framework != Framework::Django && bytes[start..].starts_with(b"//"))
+        {
+            at += bytes[start..]
+                .iter()
+                .position(|&b| b == b'\n')
+                .unwrap_or(bytes.len() - start);
+            continue;
+        }
+        if framework != Framework::Django && bytes[start..].starts_with(b"/*") {
+            at += bytes[start..]
+                .windows(2)
+                .position(|s| s == b"*/")
+                .map_or(bytes.len() - start, |n| n + 2);
+            continue;
+        }
+        let quoted = byte == 34 || byte == 39;
+        if quoted {
+            at += 1;
+            let triple =
+                framework == Framework::Django && bytes.get(at..at + 2) == Some(&[byte, byte]);
+            if triple {
+                at += 2;
+            }
+            let begin = at;
+            let mut escaped = false;
+            while at < bytes.len() {
+                if bytes[at] == b'\\' {
+                    escaped = true;
+                    at = bytes.len().min(at + 2);
+                    continue;
+                }
+                if bytes[at] == byte
+                    && (!triple || bytes.get(at..at + 3) == Some(&[byte, byte, byte]))
+                {
+                    break;
+                }
+                at += 1;
+            }
+            if at == bytes.len() {
+                break;
+            }
+            out.push(Token {
+                value: &text[begin..at],
+                start: begin,
+                literal: !triple && !escaped,
+            });
+            at += if triple { 3 } else { 1 };
+        } else {
+            let width = text[start..].chars().next().map_or(1, char::len_utf8);
+            at += width;
+            if byte.is_ascii_alphanumeric() || byte == b'_' {
+                while at < bytes.len() && (bytes[at].is_ascii_alphanumeric() || bytes[at] == b'_') {
+                    at += 1;
+                }
+            }
+            out.push(Token {
+                value: &text[start..at],
+                start,
+                literal: false,
+            });
+        }
+    }
+    out
+}
+
+fn is_tail(tokens: &[Token<'_>], suffix: &[&str]) -> bool {
+    tokens.len() >= suffix.len()
+        && tokens[tokens.len() - suffix.len()..]
+            .iter()
+            .zip(suffix)
+            .all(|(t, s)| !t.literal && t.value == *s)
+}
+
+fn enclosing_expression<'a>(
+    source: &'a str,
+    offset: usize,
+    start: &str,
+    end: &str,
+) -> Option<(&'a str, usize)> {
+    let begin = source.get(..offset)?.rfind(start)? + start.len();
+    let finish = begin + source[begin..].find(end)?;
+    (offset < finish).then_some((&source[begin..finish], offset - begin))
+}
+
+fn template_reference(framework: Framework, source: &str, offset: usize) -> Option<Link<'_>> {
+    match framework {
+        Framework::Django => {
+            let (tag, local) = enclosing_expression(source, offset, "{%", "%}")?;
+            let args = tokens(tag, framework);
+            let name = args.get(1)?;
+            if !name.literal || local < name.start || local > name.start + name.value.len() {
+                return None;
+            }
+            match args.first()?.value {
+                "url" => Some(Link::Route(name.value)),
+                "include" | "extends" => Some(Link::Template(name.value)),
+                _ => None,
+            }
+        }
+        Framework::Laravel => {
+            let (tag, local) = enclosing_expression(source, offset, "{{", "}}")
+                .or_else(|| enclosing_expression(source, offset, "{!!", "!!}"))?;
+            reference(framework, tag, local)
+        }
+        Framework::Next => None,
+    }
+}
+
+fn reference(framework: Framework, source: &str, offset: usize) -> Option<Link<'_>> {
+    let seq = tokens(source, framework);
+    let index = seq.iter().position(|t| {
+        t.literal && t.start.saturating_sub(1) <= offset && offset <= t.start + t.value.len()
+    })?;
+    let before = &seq[..index];
+    let value = seq[index].value;
+    match framework {
+        Framework::Next => {
+            let tag = before
+                .iter()
+                .rposition(|t| !t.literal && matches!(t.value, "<" | ">"))?;
+            if before[tag].value != "<" {
+                return None;
+            }
+            let component = before.get(tag + 1)?.value;
+            let next_link = seq.windows(4).any(|w| {
+                is_tail(&w[..3], &["import", component, "from"])
+                    && w[3].literal
+                    && w[3].value == "next/link"
+            });
+            (next_link && (is_tail(before, &["href", "="]) || is_tail(before, &["href", "=", "{"])))
+                .then_some(Link::Page(value))
+        }
+        Framework::Django => {
+            if ["reverse", "reverse_lazy", "redirect"]
+                .iter()
+                .any(|n| is_tail(before, &[n, "("]))
+            {
+                return Some(Link::Route(value));
+            }
+            if is_tail(before, &["get_template", "("]) || is_tail(before, &["template_name", "="]) {
+                return Some(Link::Template(value));
+            }
+            if before.len() >= 4 && is_tail(before, &[","]) {
+                let mut depth: i32 = 0;
+                for (i, t) in before.iter().enumerate().rev() {
+                    if t.literal {
+                        continue;
+                    }
+                    match t.value {
+                        ")" | "]" | "}" => depth += 1,
+                        "(" if depth == 0 => {
+                            return (i > 0 && before[i - 1].value == "render")
+                                .then_some(Link::Template(value));
+                        }
+                        "(" | "[" | "{" => depth -= 1,
+                        "," if depth == 0 && i != before.len() - 1 => break,
+                        _ => {}
+                    }
+                }
+            }
+            None
+        }
+        Framework::Laravel => {
+            if is_tail(before, &["view", "("]) || is_tail(before, &["View", ":", ":", "make", "("])
+            {
+                Some(Link::Template(value))
+            } else if is_tail(before, &["route", "("]) {
+                Some(Link::Route(value))
+            } else {
+                None
+            }
+        }
+    }
+}
+
+fn byte_offset(text: &str, line: usize, column: usize) -> Option<usize> {
+    let mut start = 0;
+    for _ in 0..line {
+        start += text[start..].find('\n')? + 1;
+    }
+    let row = text[start..].split('\n').next()?;
+    let mut units = 0;
+    for (i, ch) in row.char_indices() {
+        if units == column {
+            return Some(start + i);
+        }
+        units += ch.len_utf16();
+    }
+    (units == column).then_some(start + row.len())
+}
+
+fn valid_relative(value: &str) -> bool {
+    !value.is_empty()
+        && !value.contains(['\\', '\0', ':'])
+        && Path::new(value)
+            .components()
+            .all(|v| matches!(v, Component::Normal(_)))
+}
+
+impl Project {
+    pub(super) fn new(framework: Framework, root: PathBuf) -> Option<Self> {
+        Some(Self {
+            framework,
+            root: root.canonicalize().ok()?,
+            open: HashMap::new(),
+        })
+    }
+
+    pub(super) fn update(&mut self, path: PathBuf, text: &str) {
+        let Ok(path) = path.canonicalize() else {
+            return;
+        };
+        if path.starts_with(&self.root)
+            && text.len() <= MAX_FILE
+            && (self.open.len() < MAX_OPEN || self.open.contains_key(&path))
+        {
+            self.open.insert(path, text.to_owned());
+        }
+    }
+
+    pub(super) fn close(&mut self, path: &Path) {
+        if let Ok(path) = path.canonicalize() {
+            self.open.remove(&path);
+        }
+    }
+
+    fn read(&self, path: &Path) -> Option<String> {
+        let path = path.canonicalize().ok()?;
+        if !path.starts_with(&self.root) {
+            return None;
+        }
+        self.open.get(&path).cloned().or_else(|| {
+            (path.metadata().ok()?.len() <= MAX_FILE as u64)
+                .then(|| fs::read_to_string(path).ok())?
+        })
+    }
+
+    fn files(&self, root: &Path) -> impl Iterator<Item = PathBuf> {
+        WalkDir::new(root)
+            .follow_root_links(false)
+            .max_depth(32)
+            .into_iter()
+            .filter_entry(|e| {
+                !e.file_type().is_symlink()
+                    && !e.file_name().to_string_lossy().starts_with('.')
+                    && !matches!(
+                        e.file_name().to_str(),
+                        Some(
+                            "node_modules"
+                                | "vendor"
+                                | "venv"
+                                | "target"
+                                | "__pycache__"
+                                | "dist"
+                                | "build"
+                        )
+                    )
+            })
+            .take(SCAN_LIMIT)
+            .filter_map(Result::ok)
+            .filter(|e| e.file_type().is_file())
+            .map(|e| e.into_path())
+    }
+
+    pub(super) fn definitions(
+        &self,
+        path: &Path,
+        line: usize,
+        column: usize,
+    ) -> Option<Vec<Value>> {
+        let source = self.read(path)?;
+        let offset = byte_offset(&source, line, column)?;
+        let name = path.file_name()?.to_str()?;
+        let link = if (self.framework == Framework::Django && name.ends_with(".html"))
+            || (self.framework == Framework::Laravel && name.ends_with(".blade.php"))
+        {
+            template_reference(self.framework, &source, offset)
+        } else {
+            reference(self.framework, &source, offset)
+        }?;
+        let mut hits = BTreeSet::new();
+        match link {
+            Link::Page(url) => {
+                let route = url
+                    .split(['?', '#'])
+                    .next()?
+                    .strip_prefix('/')?
+                    .trim_end_matches('/');
+                if url.starts_with("//") || (!route.is_empty() && !valid_relative(route)) {
+                    return None;
+                }
+                let app = if self.root.join("app").is_dir() {
+                    self.root.join("app")
+                } else {
+                    self.root.join("src/app")
+                };
+                for file in self.files(&app) {
+                    if file.file_stem().and_then(|s| s.to_str()) != Some("page")
+                        || !matches!(
+                            file.extension().and_then(|s| s.to_str()),
+                            Some("tsx" | "ts" | "js" | "jsx")
+                        )
+                    {
+                        continue;
+                    }
+                    let dirs = file
+                        .parent()?
+                        .strip_prefix(&app)
+                        .ok()?
+                        .components()
+                        .filter_map(|s| s.as_os_str().to_str())
+                        .collect::<Vec<_>>();
+                    if dirs
+                        .iter()
+                        .any(|s| s.starts_with(['_', '@', '[']) || s.starts_with("(."))
+                    {
+                        continue;
+                    }
+                    let path = dirs
+                        .into_iter()
+                        .filter(|s| !(s.starts_with('(') && s.ends_with(')')))
+                        .collect::<Vec<_>>()
+                        .join("/");
+                    if path == route {
+                        hits.insert((file, 0, 0));
+                    }
+                }
+            }
+            Link::Template(name) => {
+                if !valid_relative(name) {
+                    return None;
+                }
+                if self.framework == Framework::Laravel {
+                    let file = self
+                        .root
+                        .join("resources/views")
+                        .join(format!("{}.blade.php", name.replace('.', "/")));
+                    if file.is_file() {
+                        hits.insert((file, 0, 0));
+                    }
+                } else {
+                    let suffix = Path::new("templates").join(name);
+                    for file in self
+                        .files(&self.root)
+                        .filter(|file| file.ends_with(&suffix))
+                    {
+                        hits.insert((file, 0, 0));
+                    }
+                }
+            }
+            Link::Route(name) => {
+                let root = if self.framework == Framework::Django {
+                    self.root.clone()
+                } else {
+                    self.root.join("routes")
+                };
+                let extension = if self.framework == Framework::Django {
+                    "py"
+                } else {
+                    "php"
+                };
+                for file in self
+                    .files(&root)
+                    .filter(|file| file.extension().and_then(|s| s.to_str()) == Some(extension))
+                {
+                    if self.framework == Framework::Django
+                        && file.file_name().and_then(|s| s.to_str()) != Some("urls.py")
+                    {
+                        continue;
+                    }
+                    let Some(content) = self.read(&file) else {
+                        continue;
+                    };
+                    let seq = tokens(&content, self.framework);
+                    let (namespace, last) = name
+                        .rsplit_once(':')
+                        .map_or((None, name), |(scope, n)| (Some(scope), n));
+                    if let Some(scope) = namespace
+                        && !seq.windows(3).any(|w| {
+                            is_tail(&w[..2], &["app_name", "="])
+                                && w[2].literal
+                                && w[2].value == scope
+                        })
+                    {
+                        continue;
+                    }
+                    for (i, t) in seq
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, t)| t.literal && t.value == last)
+                    {
+                        let pattern = if self.framework == Framework::Django {
+                            &["name", "="][..]
+                        } else {
+                            &["-", ">", "name", "("][..]
+                        };
+                        if is_tail(&seq[..i], pattern) {
+                            let prefix = &content[..t.start];
+                            hits.insert((
+                                file.clone(),
+                                prefix.bytes().filter(|b| *b == b'\n').count(),
+                                prefix.rsplit('\n').next()?.encode_utf16().count(),
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        Some(
+            hits.into_iter()
+                .filter_map(|(file, line, column)| {
+                    let canonical = file.canonicalize().ok()?;
+                    if !canonical.starts_with(&self.root) {
+                        return None;
+                    }
+                    let uri = Url::from_file_path(canonical).ok()?;
+                    let position = json!({"line":line,"character":column});
+                    Some(json!({"uri":uri.as_str(),"range":{"start":position,"end":position}}))
+                })
+                .collect(),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests;
