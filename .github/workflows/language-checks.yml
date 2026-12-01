@@ -70,13 +70,14 @@ jobs:
             react@19.1.0 @types/react@19.1.2 rxjs@7.8.2 pyright@1.1.414 intelephense@1.18.5
           python -c "import os;from pathlib import Path;p=Path(os.environ['RUNNER_TEMP'])/'iwe-tools/node_modules/.bin';print(p)" >> "$GITHUB_PATH"
       - name: Prepare isolated projects
+        id: fixtures
         run: python tools/prepare_fixtures.py "$RUNNER_TEMP/iwe-projects" --node-modules "$RUNNER_TEMP/iwe-tools/node_modules"
       - name: Check out IWE for editor tests
         if: inputs.editor
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: iwe-code/iwe-code
-          ref: a31cf382e3ca6c12743c4d5c9c657fe1f81c312a
+          ref: 9f33380a78732fd465d989cc5e28fc0164d0faf6
           path: editor
           persist-credentials: false
       - name: Install IWE native build dependencies
@@ -101,6 +102,7 @@ jobs:
         with:
           workspaces: editor
           key: editor-language-tests
+          cache-on-failure: true
       - name: Verify definitions, completions, references and diagnostics
         if: ${{ !inputs.editor }}
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" vue svelte react typescript python go php django laravel next
@@ -109,13 +111,15 @@ jobs:
         shell: pwsh
         run: python tools/check_editor.py node22 --editor ../editor
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        id: angular_node
+        if: ${{ !cancelled() && steps.fixtures.outcome == 'success' }}
         with:
           node-version: "20"
           package-manager-cache: false
       - name: Verify Angular templates with the supported Node version
-        if: ${{ !inputs.editor }}
+        if: ${{ !cancelled() && steps.angular_node.outcome == 'success' && !inputs.editor }}
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" angular
       - name: Verify Angular templates through the IWE client
-        if: inputs.editor
+        if: ${{ !cancelled() && steps.angular_node.outcome == 'success' && inputs.editor }}
         shell: pwsh
         run: python tools/check_editor.py angular --editor ../editor
