@@ -11,12 +11,23 @@ import sys
 import tempfile
 import threading
 import time
-from pathlib import Path
-from urllib.parse import urlparse
-from urllib.request import url2pathname
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 METHOD = "textDocument/"
+
+
+def file_path(uri, windows=os.name == "nt"):
+    parsed = urlsplit(uri)
+    if parsed.scheme != "file":
+        raise ValueError(f"Expected a file URI: {uri}")
+    path = unquote(parsed.path)
+    if parsed.netloc and parsed.netloc.lower() != "localhost":
+        path = f"//{parsed.netloc}/{path.lstrip('/')}"
+    elif windows and path.startswith("/") and PureWindowsPath(path[1:]).drive:
+        path = path[1:]
+    return PureWindowsPath(path) if windows else PurePosixPath(path)
 
 
 class Client:
@@ -78,7 +89,7 @@ class Client:
     def notification(self, msg):
         if msg["method"] == "textDocument/publishDiagnostics":
             params = msg["params"]
-            self.diagnostics[params["uri"]] = params["diagnostics"]
+            self.diagnostics[file_path(params["uri"])] = params["diagnostics"]
         if "id" in msg:
             result = None
             if msg["method"] == "workspace/configuration":
@@ -132,7 +143,7 @@ def check_diagnostics(client, uri, doc, scenario, capabilities):
     changed = doc.replace(scenario["replace"], scenario["with"], 1)
     if changed == doc:
         raise ValueError("Invalid diagnostic fixture")
-    client.diagnostics.pop(uri, None)
+    client.diagnostics.pop(file_path(uri), None)
     edit = {"text": changed}
     synchronization = capabilities.get("textDocumentSync", 0)
     if isinstance(synchronization, dict):
@@ -171,7 +182,7 @@ def check_diagnostics(client, uri, doc, scenario, capabilities):
                     client.notification(event)
             except queue.Empty:
                 pass
-            reports = client.diagnostics.get(uri, [])
+            reports = client.diagnostics.get(file_path(uri), [])
         messages = [item.get("message", "") for item in reports]
         if any(needle in msg.lower() for msg in messages):
             print(
@@ -308,11 +319,7 @@ def check(project, scenarios, args, log):
                         else []
                     )
                     paths = [
-                        Path(
-                            url2pathname(
-                                urlparse(i.get("uri") or i.get("targetUri")).path
-                            )
-                        ).resolve()
+                        Path(file_path(i.get("uri") or i.get("targetUri"))).resolve()
                         for i in items
                     ]
                     got = [
