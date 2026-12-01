@@ -144,6 +144,15 @@ def pack(package_id, binaries, targets, signer, output, repository, unsigned):
     return file
 
 
+def package_selection(selection):
+    if selection != "all-signed":
+        return [selection]
+    return sorted(
+        path.parent.name for path in (ROOT / "packages").glob("*/release.json")
+        if json.loads(path.read_bytes())["kind"] in ("language", "module")
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package")
@@ -158,9 +167,9 @@ def main():
         help="Create a local development archive without a release record",
     )
     args = parser.parse_args()
-    print(
-        pack(
-            args.package,
+    for package in package_selection(args.package):
+        file = pack(
+            package,
             args.binary_dir,
             args.target,
             args.iwe,
@@ -168,7 +177,7 @@ def main():
             args.repository,
             args.unsigned,
         )
-    )
+        print(file)
 
 
 if __name__ == "__main__":

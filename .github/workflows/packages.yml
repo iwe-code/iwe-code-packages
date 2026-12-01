@@ -9,7 +9,9 @@ on:
         description: Package to publish
         required: true
         type: choice
+        default: angular
         options: [
+          all-signed,
           angular,
           django,
           go,
@@ -57,7 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, target: aarch64-apple-darwin, id: macos-aarch64 }
+          - { os: macos-26, target: aarch64-apple-darwin, id: macos-aarch64 }
           - { os: macos-15-intel, target: x86_64-apple-darwin, id: macos-x86_64 }
           - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, id: linux-x86_64 }
           - { os: ubuntu-22.04, target: i686-unknown-linux-gnu, id: linux-x86 }
@@ -79,13 +81,11 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  prepare-release:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: native
     environment: releases
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,13 +104,25 @@ jobs:
           python3 tools/package.py "$PACKAGE" --iwe .build/signer \
             --target macos-aarch64 --target macos-x86_64 \
             --target linux-x86_64 --target linux-x86 --target windows-x86_64 --target windows-x86
-      - name: Publish release
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: prepared-releases
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: prepare-release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: prepared-releases
+          path: dist
+      - name: Publish individual releases
         env:
           GH_TOKEN: ${{ github.token }}
-          PACKAGE: ${{ inputs.package }}
-        run: |
-          VERSION=$(jq -r .version "packages/$PACKAGE/release.json")
-          TAG="$PACKAGE-v$VERSION"
-          jq -r .description.en "dist/$TAG.catalog.json" > .build/release-notes.md
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$PACKAGE $VERSION" \
-            --notes-file .build/release-notes.md dist/*
+        run: python3 tools/publish.py dist --revision "$GITHUB_SHA" --repository "$GITHUB_REPOSITORY"

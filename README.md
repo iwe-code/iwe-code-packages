@@ -30,3 +30,14 @@ Language packs use separately installed upstream servers. Install the compatible
 project. The adapters for Next.js, Django, and Laravel ship native Rust executables.
 
 Read [language support](TOOLS.md) for tool versions and integration checks.
+
+## Publish official packages
+
+Run the **Official packages** workflow on `main`. Select one package or choose `all-signed` for the
+language packages and Counter. The batch builds each native target once. Every package receives a
+separate release and catalog record.
+
+The workflow signs all selected assets before publishing. GitHub retains the prepared files for
+seven days. If publication stops, rerun failed jobs in the same workflow run. The publisher uses the
+original signed files to finish incomplete drafts. It checks existing assets and leaves published
+releases intact. Submit the published catalog records to the store.
