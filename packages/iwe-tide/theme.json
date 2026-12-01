@@ -10,7 +10,11 @@
       "primary": "#226A66",
       "blue": "#74D6CC",
       "syntax-keyword": "#A4D1FA",
-      "code-background": "#112023"
+      "code-background": "#112023",
+      "ansi-black": "#18282B",
+      "ansi-white": "#E9F3EF",
+      "ansi-green": "#85C9A5",
+      "ansi-blue": "#8ABED2"
     }
   },
   "light": {
@@ -21,7 +25,11 @@
       "primary": "#246762",
       "blue": "#14675F",
       "syntax-keyword": "#4B578F",
-      "code-background": "#F9FCFA"
+      "code-background": "#F9FCFA",
+      "ansi-black": "#203535",
+      "ansi-white": "#F4FAF8",
+      "ansi-green": "#21734F",
+      "ansi-blue": "#1D6285"
     }
   }
 }
