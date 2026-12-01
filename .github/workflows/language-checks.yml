@@ -10,6 +10,11 @@ on:
       - "tools/probe.py"
       - "tools/prepare_fixtures.py"
   workflow_dispatch:
+    inputs:
+      editor:
+        description: Run the official scenarios through the pinned IWE editor
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,7 +26,10 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 75
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
     defaults:
       run:
         shell: bash
@@ -55,11 +63,38 @@ jobs:
           python -c "import os;from pathlib import Path;p=Path(os.environ['RUNNER_TEMP'])/'iwe-tools/node_modules/.bin';print(p)" >> "$GITHUB_PATH"
       - name: Prepare isolated projects
         run: python tools/prepare_fixtures.py "$RUNNER_TEMP/iwe-projects" --node-modules "$RUNNER_TEMP/iwe-tools/node_modules"
+      - name: Check out IWE for editor tests
+        if: inputs.editor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: iwe-code/iwe-code
+          ref: a31cf382e3ca6c12743c4d5c9c657fe1f81c312a
+          path: .build/iwe
+          persist-credentials: false
+      - name: Install IWE native build dependencies
+        if: inputs.editor && runner.os == 'Linux'
+        run: |
+          bash .build/iwe/.github/scripts/with-ubuntu-apt.sh sudo apt-get install -y \
+            pkg-config libx11-dev libxkbcommon-dev libwayland-dev libudev-dev
+      - name: Cache editor build dependencies
+        if: inputs.editor
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: .build/iwe
+          key: editor-language-tests
       - name: Verify definitions, completions, references and diagnostics
+        if: ${{ !inputs.editor }}
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" vue svelte react typescript python go php django laravel next
+      - name: Verify the IWE client and platform shortcut
+        if: inputs.editor
+        run: python tools/check_editor.py node22
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: "20"
           package-manager-cache: false
       - name: Verify Angular templates with the supported Node version
+        if: ${{ !inputs.editor }}
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" angular
+      - name: Verify Angular templates through the IWE client
+        if: inputs.editor
+        run: python tools/check_editor.py angular
