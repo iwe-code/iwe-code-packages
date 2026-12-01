@@ -36,7 +36,7 @@ jobs:
       - uses: dprint/check@371a959e3c77f34a76a03d2c50df2e3f2302d016 # v2.6
         with:
           dprint-version: 0.64.3
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e4333 # v6.1.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: audit
         with:
           path: ~/.cargo/bin/cargo-audit
