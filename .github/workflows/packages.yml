@@ -25,6 +25,10 @@ on:
           vue,
         ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ inputs.package || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 permissions:
   contents: read
 

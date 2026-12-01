@@ -19,7 +19,10 @@
         "args": [
           "--stdio"
         ],
-        "npmPackage": "svelte-language-server"
+        "npmPackage": "svelte-language-server",
+        "requiresNodeModules": [
+          "svelte"
+        ]
       }
     }
   ]

@@ -28,7 +28,11 @@
             "hybridMode": false
           }
         },
-        "npmVersion": ">=2.2.12, <3.0.0"
+        "npmVersion": ">=2.2.12, <3.0.0",
+        "requiresNodeModules": [
+          "vue",
+          "typescript"
+        ]
       }
     }
   ]

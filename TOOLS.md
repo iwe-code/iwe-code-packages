@@ -5,6 +5,9 @@ executable. Install project dependencies according to the project's own instruct
 packs distribute IWE settings and IWE adapters. Each external server keeps its original distribution
 and license.
 
+Language packages require an editor with the language package API. The initial version floor is
+1.6.8-0, which includes 1.6.8-dev.1. IWE 1.6.7 supports manual installation of themes and modules.
+
 | Pack       | Local tool and project configuration                                                                  | Supported scenarios                                                      |
 | ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | TypeScript | TypeScript Language Server 6.1.0 and project TypeScript 5.8.3                                         | Imports, aliases, completion, definitions, diagnostics and references    |

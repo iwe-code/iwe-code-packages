@@ -24,7 +24,12 @@
           "--ngProbeLocations",
           "${root}"
         ],
-        "npmPackage": "@angular/language-server"
+        "npmPackage": "@angular/language-server",
+        "requiresNodeModules": [
+          "@angular/core",
+          "@angular/language-service",
+          "typescript"
+        ]
       }
     }
   ]
