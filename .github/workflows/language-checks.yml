@@ -33,8 +33,11 @@ jobs:
     defaults:
       run:
         shell: bash
+        working-directory: official
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: official
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.13"
@@ -69,25 +72,25 @@ jobs:
         with:
           repository: iwe-code/iwe-code
           ref: a31cf382e3ca6c12743c4d5c9c657fe1f81c312a
-          path: .build/iwe
+          path: editor
           persist-credentials: false
       - name: Install IWE native build dependencies
         if: inputs.editor && runner.os == 'Linux'
         run: |
-          bash .build/iwe/.github/scripts/with-ubuntu-apt.sh sudo apt-get install -y \
+          bash ../editor/.github/scripts/with-ubuntu-apt.sh sudo apt-get install -y \
             pkg-config libx11-dev libxkbcommon-dev libwayland-dev libudev-dev
       - name: Cache editor build dependencies
         if: inputs.editor
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
-          workspaces: .build/iwe
+          workspaces: editor
           key: editor-language-tests
       - name: Verify definitions, completions, references and diagnostics
         if: ${{ !inputs.editor }}
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" vue svelte react typescript python go php django laravel next
       - name: Verify the IWE client and platform shortcut
         if: inputs.editor
-        run: python tools/check_editor.py node22
+        run: python tools/check_editor.py node22 --editor ../editor
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: "20"
@@ -97,4 +100,4 @@ jobs:
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" angular
       - name: Verify Angular templates through the IWE client
         if: inputs.editor
-        run: python tools/check_editor.py angular
+        run: python tools/check_editor.py angular --editor ../editor
