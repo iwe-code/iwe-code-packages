@@ -41,3 +41,18 @@ The workflow signs all selected assets before publishing. GitHub retains the pre
 seven days. If publication stops, rerun failed jobs in the same workflow run. The publisher uses the
 original signed files to finish incomplete drafts. It checks existing assets and leaves published
 releases intact. Submit the published catalog records to the store.
+
+### Apple Silicon verification
+
+The Intel macOS runner cross-compiles the ARM64 release binaries and Rust tests with Apple's SDK.
+The Apple Silicon workflow downloads and executes those exact artifacts on a native Mac. It checks
+the archive hashes, Mach-O CPU type, Counter interactions and framework navigation.
+
+If GitHub cannot assign an ARM64 runner, check out the build's exact commit on an Apple Silicon Mac.
+Sign in with GitHub CLI. Run `python3 tools/macos_arm.py verify RUN_ID`. The command verifies the
+official workflow, repository, branch and commit before running the downloaded files.
+
+For a release, supply the printed `sha256:...` as the optional `verified-arm-digest` workflow input.
+The publisher matches it against GitHub's artifact digest for the selected successful build. Without
+a digest, the release workflow runs the native checks on a hosted Apple Silicon runner. The release
+signer authenticates the packages in both paths.
