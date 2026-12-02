@@ -77,7 +77,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: qiwe-code/qiwe-code
-          ref: e4384e9a3007c22a57ff3c603db97da3102bd40b
+          ref: 8df78f4a80173ac85e621be5a737be56762c4a6d
           path: editor
           persist-credentials: false
       - name: Install QIWE Code native build dependencies
