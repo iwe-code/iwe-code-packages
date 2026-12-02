@@ -36,7 +36,7 @@ def collect(output):
 def extract(repository, item, output, names=None):
     endpoint = f"repos/{repository}/actions/artifacts/{item['id']}/zip"
     for attempt in range(3):
-        result = subprocess.run(["gh", "api", endpoint], capture_output=True)
+        result = subprocess.run(["gh", "api", endpoint], capture_output=True, check=False)
         if result.returncode == 0:
             break
         time.sleep(attempt + 1)

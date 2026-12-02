@@ -5,8 +5,8 @@ executable. Install project dependencies according to the project's own instruct
 packs distribute IWE settings and IWE adapters. Each external server keeps its original distribution
 and license.
 
-Language packages require an editor with the language package API. The initial version floor is
-1.6.8-0, which includes 1.6.8-dev.1. IWE 1.6.7 supports manual installation of themes and modules.
+The first language packs and Counter require IWE 1.6.8 or later to verify their signatures. The Tide
+theme supports IWE 1.6.7 or later.
 
 | Pack       | Local tool and project configuration                                                                  | Supported scenarios                                                      |
 | ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |

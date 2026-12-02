@@ -42,6 +42,19 @@ seven days. If publication stops, rerun failed jobs in the same workflow run. Th
 original signed files to finish incomplete drafts. It checks existing assets and leaves published
 releases intact. Submit the published catalog records to the store.
 
+### Restore the signing credential
+
+The maintainer keeps the private key at `~/.config/iwe/release-signing/module-release-ed25519.pem`
+with file mode `0600`. Restore the GitHub Actions secret in the `releases` environment:
+
+```sh
+gh secret set IWE_MODULE_SIGNING_KEY --repo iwe-code/iwe-code-packages --env releases < "$HOME/.config/iwe/release-signing/module-release-ed25519.pem"
+```
+
+If the backup is unavailable, add a new trusted public key to IWE and retain the previous public
+key. Release the editor with both public keys. Pin the release workflow to that reviewed editor
+commit. Set each newly signed package's `minAppVersion` to the first compatible editor release.
+
 ### Apple Silicon verification
 
 The Intel macOS runner cross-compiles the ARM64 release binaries and Rust tests with Apple's SDK.

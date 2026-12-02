@@ -77,7 +77,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: iwe-code/iwe-code
-          ref: 9f33380a78732fd465d989cc5e28fc0164d0faf6
+          ref: e4384e9a3007c22a57ff3c603db97da3102bd40b
           path: editor
           persist-credentials: false
       - name: Install IWE native build dependencies
