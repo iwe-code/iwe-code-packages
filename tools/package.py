@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -32,6 +33,7 @@ def add(archive, name, content):
 
 
 def pack(package_id, binaries, targets, signer, output, repository, unsigned):
+    package_id = {"qiwe-counter": "iwe-counter", "qiwe-tide": "iwe-tide"}.get(package_id, package_id)
     if package_id not in {p.name for p in (ROOT / "packages").iterdir() if p.is_dir()}:
         raise ValueError("Unknown package")
     package = ROOT / "packages" / package_id
@@ -42,8 +44,9 @@ def pack(package_id, binaries, targets, signer, output, repository, unsigned):
     kind = release["kind"]
     tag = f"{package_id}-v{version}"
     output.mkdir(parents=True, exist_ok=True)
-    ext = {"language": "iwe-language", "module": "iwe-module", "theme": "json"}[kind]
-    file = output / f"{package_id}-{version}.{ext}"
+    ext = {"language": "qiwe-language", "module": "qiwe-module", "theme": "json"}[kind]
+    public_name = {"iwe-counter": "qiwe-counter", "iwe-tide": "qiwe-tide"}.get(package_id, package_id)
+    file = output / f"{public_name}-{version}.{ext}"
     platforms = ["all"]
     with tempfile.TemporaryDirectory(dir=output) as tmp:
         staged = Path(tmp) / file.name
@@ -119,8 +122,12 @@ def pack(package_id, binaries, targets, signer, output, repository, unsigned):
             else:
                 if signer is None:
                     raise ValueError(
-                        "Provide the IWE checkout for its module release signer"
+                        "Provide the QIWE Code checkout with --qiwe to sign modules"
                     )
+                env = os.environ.copy()
+                if env.get("QIWE_MODULE_SIGNING_KEY"):
+                    # Published signers through v1.6.8 read the original variable.
+                    env["IWE_MODULE_SIGNING_KEY"] = env["QIWE_MODULE_SIGNING_KEY"]
                 subprocess.run(
                     [
                         sys.executable,
@@ -128,6 +135,7 @@ def pack(package_id, binaries, targets, signer, output, repository, unsigned):
                         str(staged),
                     ],
                     check=True,
+                    env=env,
                 )
         staged.replace(file)
     if not unsigned or kind == "theme":
@@ -158,9 +166,9 @@ def main():
     parser.add_argument("package")
     parser.add_argument("--binary-dir", type=Path, default=ROOT / ".build")
     parser.add_argument("--target", choices=TARGETS, action="append")
-    parser.add_argument("--iwe", type=Path)
+    parser.add_argument("--qiwe", "--iwe", dest="editor", type=Path, help="Reviewed editor checkout containing the module signer")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
-    parser.add_argument("--repository", default="iwe-code/iwe-code-packages")
+    parser.add_argument("--repository", default="qiwe-code/qiwe-code-packages")
     parser.add_argument(
         "--unsigned",
         action="store_true",
@@ -172,7 +180,7 @@ def main():
             package,
             args.binary_dir,
             args.target,
-            args.iwe,
+            args.editor,
             args.output,
             args.repository,
             args.unsigned,

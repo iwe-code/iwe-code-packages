@@ -13,7 +13,7 @@
   },
   "version": "0.1.0",
   "license": "Apache-2.0",
-  "author": "IWE Code",
+  "author": "QIWE Code",
   "minAppVersion": "1.6.8",
   "dependencies": {
     "react": "0.1.0"

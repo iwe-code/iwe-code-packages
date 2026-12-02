@@ -1,4 +1,4 @@
-//! Count button presses through the IWE module protocol.
+//! Count button presses through the QIWE Code module protocol.
 
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};

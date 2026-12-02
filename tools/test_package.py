@@ -4,6 +4,7 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from package import pack
 
@@ -18,7 +19,7 @@ class PackageTests(unittest.TestCase):
                 [],
                 None,
                 output,
-                "iwe-code/iwe-code-packages",
+                "qiwe-code/qiwe-code-packages",
                 False,
             )
             record = json.loads(next(output.glob("*.catalog.json")).read_text())
@@ -27,12 +28,32 @@ class PackageTests(unittest.TestCase):
             )
             self.assertEqual(json.loads(file.read_bytes())["id"], record["id"])
 
+    def test_new_selector_keeps_the_released_identity_and_theme_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            original = pack("iwe-tide", output, [], None, output / "old", "org/packages", False)
+            renamed = pack("qiwe-tide", output, [], None, output / "new", "org/packages", False)
+            record = json.loads(next(original.parent.glob("*.catalog.json")).read_bytes())
+            self.assertEqual(original.name, f"qiwe-tide-{record['version']}.json")
+            self.assertEqual(original.name, renamed.name)
+            self.assertEqual(original.read_bytes(), renamed.read_bytes())
+            self.assertEqual(next(original.parent.glob("*.catalog.json")).read_bytes(),
+                             next(renamed.parent.glob("*.catalog.json")).read_bytes())
+
+    def test_new_signing_variable_reaches_a_legacy_signer(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("package.subprocess.run") as run:
+            output = Path(tmp)
+            with patch.dict("os.environ", {"QIWE_MODULE_SIGNING_KEY": "fixture"}, clear=True):
+                pack("vue", output, [], output / "editor", output, "org/packages", False)
+            self.assertEqual(run.call_args.kwargs["env"]["IWE_MODULE_SIGNING_KEY"], "fixture")
+
     def test_language_payload(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
             file = pack(
-                "vue", output, [], None, output, "iwe-code/iwe-code-packages", True
+                "vue", output, [], None, output, "qiwe-code/qiwe-code-packages", True
             )
+            self.assertTrue(file.name.endswith(".qiwe-language.unsigned"))
             with tarfile.open(file) as archive:
                 manifest = json.load(archive.extractfile("manifest.json"))
                 profile = archive.extractfile("assets/language.json").read()
@@ -55,7 +76,7 @@ class PackageTests(unittest.TestCase):
                     ["linux-x86_64"],
                     None,
                     output,
-                    "iwe-code/iwe-code-packages",
+                    "qiwe-code/qiwe-code-packages",
                     True,
                 )
             self.assertFalse(list(output.iterdir()))

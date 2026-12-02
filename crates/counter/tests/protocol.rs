@@ -8,7 +8,8 @@ use std::{
 fn clicking_increments_the_localized_panel() {
     for (language, title) in [("en", "Counter"), ("ru", "Счётчик"), ("es", "Contador")] {
         let mut child = Command::new(
-            std::env::var_os("IWE_COUNTER_TEST_BINARY")
+            std::env::var_os("QIWE_COUNTER_TEST_BINARY")
+                .or_else(|| std::env::var_os("IWE_COUNTER_TEST_BINARY"))
                 .unwrap_or_else(|| env!("CARGO_BIN_EXE_iwe-counter").into()),
         )
         .stdin(Stdio::piped())

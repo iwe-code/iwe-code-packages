@@ -5,7 +5,7 @@ from release_build import check_local_digest, select_build
 
 
 class ReleaseBuildTests(unittest.TestCase):
-    repo = "iwe-code/iwe-code-packages"
+    repo = "qiwe-code/qiwe-code-packages"
     revision = "a" * 40
 
     def fixture(self):

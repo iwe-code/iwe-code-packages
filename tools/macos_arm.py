@@ -71,7 +71,9 @@ def verify(repository, revision, run_id):
     binaries = output / "macos-aarch64"
     extract(repository, artifacts["macos-aarch64"], binaries, BINARIES)
     suites = extract(repository, artifacts["macos-aarch64-tests"], output / "macos-aarch64-tests")
-    env = dict(os.environ, IWE_COUNTER_TEST_BINARY=str(binaries / "iwe-counter"))
+    env = os.environ.copy()
+    for name in ("QIWE_COUNTER_TEST_BINARY", "IWE_COUNTER_TEST_BINARY"):
+        env[name] = str(binaries / "iwe-counter")
     for suite in suites:
         subprocess.run([str(suite)], check=True, env=env, cwd=ROOT)
     subprocess.run([
@@ -89,7 +91,7 @@ if __name__ == "__main__":
     build.add_argument("output", type=Path)
     test = commands.add_parser("verify")
     test.add_argument("run_id", type=int)
-    test.add_argument("--repository", default="iwe-code/iwe-code-packages")
+    test.add_argument("--repository", default="qiwe-code/qiwe-code-packages")
     args = parser.parse_args()
     if args.command == "collect":
         collect(args.output)

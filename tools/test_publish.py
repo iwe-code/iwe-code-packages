@@ -76,6 +76,31 @@ class PublishTests(unittest.TestCase):
             publish(directory, "revision", remote)
             self.assertEqual(len(remote.uploads), 4)
 
+    def test_published_migration_reuses_the_verified_copy_and_keeps_original_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            tag = stage(directory, "vue")
+            path = directory / f"{tag}.catalog.json"
+            original = json.loads(path.read_bytes())
+            remote = Remote()
+            publish(directory, "old", remote)
+            old_archive = directory / "vue-0.1.0.iwe-language"
+            copy = directory / "vue-0.1.0.qiwe-language"
+            copy.write_bytes(old_archive.read_bytes())
+            remote.upload(tag, copy)
+            canonical = dict(original, url=f"https://github.com/qiwe-code/qiwe-code-packages/releases/download/{tag}/{copy.name}")
+            with tempfile.TemporaryDirectory() as temp:
+                migrated = Path(temp) / f"{tag}.qiwe.catalog.json"
+                migrated.write_text(json.dumps(canonical))
+                remote.upload(tag, migrated)
+            path.write_text(json.dumps(canonical))
+            publish(directory, "new", remote)
+            self.assertEqual(len(remote.uploads), 4)
+            self.assertEqual(remote.read_record(tag, path.name, directory), original)
+            path.write_text(json.dumps(dict(canonical, url=f"https://example.net/{copy.name}")))
+            with self.assertRaisesRegex(ValueError, "Published release conflicts"):
+                publish(directory, "new", remote)
+
     def test_conflicting_digest_leaves_existing_release_untouched(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)

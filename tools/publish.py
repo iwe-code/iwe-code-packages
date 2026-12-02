@@ -32,7 +32,7 @@ class Releases:
         notes.write_text(record["description"]["en"] + "\n", encoding="utf8")
         self.gh(
             "release", "create", tag, "--repo", self.repository, "--draft",
-            "--target", revision, "--title", f"{record['id']} {record['version']}",
+            "--target", revision, "--title", f"{record['name']['en']} {record['version']}",
             "--notes-file", str(notes),
         )
 
@@ -70,7 +70,10 @@ def publish(directory, revision, remote):
             if release:
                 assets = {item["name"]: item["digest"] for item in release["assets"]}
                 if not release["draft"]:
-                    previous = remote.read_record(tag, path.name, scratch)
+                    # Migrated tags retain their original record and a record for the renamed assets.
+                    migrated_record = f"{tag}.qiwe.catalog.json"
+                    record_name = migrated_record if migrated_record in assets else path.name
+                    previous = remote.read_record(tag, record_name, scratch)
                     previous_checksum = "sha256:" + previous["sha256"]
                     if (
                         assets.get(asset.name) != previous_checksum

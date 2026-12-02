@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       editor:
-        description: Run the official scenarios through the pinned IWE editor
+        description: Run the official scenarios through the pinned QIWE Code editor
         type: boolean
         default: false
       platform:
@@ -72,20 +72,20 @@ jobs:
       - name: Prepare isolated projects
         id: fixtures
         run: python tools/prepare_fixtures.py "$RUNNER_TEMP/iwe-projects" --node-modules "$RUNNER_TEMP/iwe-tools/node_modules"
-      - name: Check out IWE for editor tests
+      - name: Check out QIWE Code for editor tests
         if: inputs.editor
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: iwe-code/iwe-code
+          repository: qiwe-code/qiwe-code
           ref: e4384e9a3007c22a57ff3c603db97da3102bd40b
           path: editor
           persist-credentials: false
-      - name: Install IWE native build dependencies
+      - name: Install QIWE Code native build dependencies
         if: inputs.editor && runner.os == 'Linux'
         run: |
           bash ../editor/.github/scripts/with-ubuntu-apt.sh sudo apt-get install -y \
             pkg-config libx11-dev libxkbcommon-dev libwayland-dev libudev-dev
-      - name: Select the Windows build tools for IWE
+      - name: Select the Windows build tools for QIWE Code
         if: inputs.editor && runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -106,7 +106,7 @@ jobs:
       - name: Verify definitions, completions, references and diagnostics
         if: ${{ !inputs.editor }}
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" vue svelte react typescript python go php django laravel next
-      - name: Verify the IWE client and platform shortcut
+      - name: Verify the QIWE Code client and platform shortcut
         if: inputs.editor
         shell: pwsh
         run: python tools/check_editor.py node22 --editor ../editor
@@ -119,7 +119,7 @@ jobs:
       - name: Verify Angular templates with the supported Node version
         if: ${{ !cancelled() && steps.angular_node.outcome == 'success' && !inputs.editor }}
         run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" angular
-      - name: Verify Angular templates through the IWE client
+      - name: Verify Angular templates through the QIWE Code client
         if: ${{ !cancelled() && steps.angular_node.outcome == 'success' && inputs.editor }}
         shell: pwsh
         run: python tools/check_editor.py angular --editor ../editor

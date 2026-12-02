@@ -1,4 +1,4 @@
-"""Run the published IWE client against the official fixtures and installed tools."""
+"""Run the published QIWE Code client against the official fixtures and installed tools."""
 
 import argparse
 import json
@@ -11,8 +11,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def editor_binary(editor):
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--locked", "--format-version", "1", "--no-deps"],
+        cwd=editor, text=True,
+    ))
+    names = {
+        target["name"] for package in metadata["packages"]
+        for target in package["targets"] if "bin" in target["kind"]
+    }
+    for name in ("qiwe", "iwe"):
+        if name in names:
+            return name
+    raise ValueError("The checkout has no QIWE Code editor binary")
+
+
 def check(group, editor, projects, adapter):
-    with tempfile.TemporaryDirectory(prefix="iwe-editor-profiles-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="qiwe-editor-profiles-") as temporary:
         sources = Path(temporary)
         shutil.copytree(ROOT / "packages", sources / "packages")
         (sources / "tests").mkdir()
@@ -30,7 +45,7 @@ def check(group, editor, projects, adapter):
             total += len(selected)
         if not total:
             raise ValueError(f"No scenarios for {group}")
-        print(f"Checking {total} official scenarios through IWE ({group})", flush=True)
+        print(f"Checking {total} official scenarios through QIWE Code ({group})", flush=True)
         tests = ["official_language_pack_scenarios"]
         if group == "node22":
             tests.extend(
@@ -39,19 +54,18 @@ def check(group, editor, projects, adapter):
                     "typescript_pack_uses_unsaved_siblings_for_diagnostics_and_references",
                 ]
             )
-        env = {
-            **os.environ,
-            "IWE_LANGUAGE_PACK_FIXTURES": str(projects.resolve(strict=True)),
-            "IWE_LANGUAGE_PACK_SOURCES": str(sources),
-            "IWE_LANGUAGE_ADAPTER": str(adapter.resolve(strict=True)),
-        }
+        env = os.environ.copy()
+        for prefix in ("QIWE", "IWE"):
+            env[f"{prefix}_LANGUAGE_PACK_FIXTURES"] = str(projects.resolve(strict=True))
+            env[f"{prefix}_LANGUAGE_PACK_SOURCES"] = str(sources)
+            env[f"{prefix}_LANGUAGE_ADAPTER"] = str(adapter.resolve(strict=True))
         subprocess.run(
             [
                 "cargo",
                 "test",
                 "--locked",
                 "--bin",
-                "iwe",
+                editor_binary(editor),
                 "--",
                 "--ignored",
                 "--nocapture",
@@ -66,7 +80,11 @@ def check(group, editor, projects, adapter):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=("node22", "angular"))
-    parser.add_argument("--editor", type=Path, default=ROOT / ".build/iwe")
+    checkout = ROOT / ".build/qiwe"
+    legacy_checkout = ROOT / ".build/iwe"
+    if not checkout.is_dir() and legacy_checkout.is_dir():
+        checkout = legacy_checkout
+    parser.add_argument("--editor", type=Path, default=checkout)
     parser.add_argument("--projects", type=Path)
     executable = "iwe-framework-navigation" + (".exe" if os.name == "nt" else "")
     parser.add_argument(

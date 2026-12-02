@@ -1,12 +1,12 @@
 # Language support
 
-Install the language pack and its required tools. IWE discovers local programs or uses a selected
-executable. Install project dependencies according to the project's own instructions. The language
-packs distribute IWE settings and IWE adapters. Each external server keeps its original distribution
-and license.
+Install the language pack and its required tools. QIWE Code discovers local programs or uses a
+selected executable. Install project dependencies according to the project's own instructions. The
+language packs distribute editor settings and native adapters. Each external server keeps its
+original distribution and license.
 
-The first language packs and Counter require IWE 1.6.8 or later to verify their signatures. The Tide
-theme supports IWE 1.6.7 or later.
+The first language packs and Counter require editor version 1.6.8 or later to verify their
+signatures. The Tide theme supports editor version 1.6.7 or later.
 
 | Pack       | Local tool and project configuration                                                                  | Supported scenarios                                                      |
 | ---------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -18,9 +18,9 @@ theme supports IWE 1.6.7 or later.
 | Python     | Pyright 1.1.414 and the selected project interpreter                                                  | Local modules, the project environment, completion and definitions       |
 | Go         | gopls 0.24.0 and a compatible Go toolchain on PATH                                                    | Module navigation, workspaces, completion and named template definitions |
 | PHP        | Intelephense 1.18.5 and a Composer project                                                            | Local classes, dependencies, completion and definitions                  |
-| Next.js    | React pack and the included IWE adapter                                                               | Static App Router pages in `app` and `src/app`                           |
-| Django     | Python pack and the included IWE adapter                                                              | Literal template paths and named routes                                  |
-| Laravel    | PHP pack and the included IWE adapter                                                                 | Literal Blade view names and named routes                                |
+| Next.js    | React pack and the included QIWE Code adapter                                                         | Static App Router pages in `app` and `src/app`                           |
+| Django     | Python pack and the included QIWE Code adapter                                                        | Literal template paths and named routes                                  |
+| Laravel    | PHP pack and the included QIWE Code adapter                                                           | Literal Blade view names and named routes                                |
 
 Vue 2.2.12 uses its TypeScript service in non-hybrid mode. Install this server version for the Vue
 pack. Vue server 3 uses a different integration protocol. Angular needs the project's Angular
@@ -70,5 +70,5 @@ autoloader.
 Build the native adapter with `make build`. Place the language servers and a compatible Go toolchain
 on PATH. Run `python3 tools/probe.py TEMP/projects`. The probe checks each actual location or
 suggestion against `tests/scenarios.json`. Additional scenarios in `tests/analysis.json` check
-symbol references and diagnostics after unsaved edits. IWE runtime checks use these same projects to
-verify routing through the editor.
+symbol references and diagnostics after unsaved edits. QIWE Code runtime checks use these same
+projects to verify routing through the editor.

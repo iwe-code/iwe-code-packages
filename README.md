@@ -1,7 +1,15 @@
-# IWE Code packages
+# QIWE Code packages
 
-This repository publishes official modules, themes and language support for IWE Code. Each directory
-under `packages` has an independent version. The store links to exact release assets.
+This repository publishes official modules, themes and language support for QIWE Code. Each
+directory under `packages` has an independent version. The store links to exact release assets.
+
+The packager accepts `qiwe-counter` and `qiwe-tide` alongside `iwe-counter` and `iwe-tide`. Each
+pair produces the same package ID and tag. New release filenames use the QIWE names. Existing
+installations retain their IDs. The current catalog uses `.qiwe-module` and `.qiwe-language`.
+
+The GitHub rename preserves repository history, release tags, attached files and signatures. Current
+catalog records use the canonical repository URL. Historical records stay attached to their original
+releases. Migrated tags also carry `<tag>.qiwe.catalog.json` with the current asset URL.
 
 ## Theme
 
@@ -11,7 +19,7 @@ file. The store also installs compatible themes.
 ## Build
 
 Run `make check` and `make build` with Rust and Python 3. Package Tide with `python3
-tools/package.py iwe-tide`. The command writes the release asset and its catalog record under
+tools/package.py qiwe-tide`. The command writes the release asset and its catalog record under
 `dist`.
 
 Use tag `<package-id>-v<version>` for each release. Upload the asset without changing its bytes.
@@ -19,12 +27,14 @@ Submit its generated catalog record to the store.
 
 ## Signed packages
 
-The IWE release signer verifies its public key before signing. Set `IWE_MODULE_SIGNING_KEY` through
-the project's protected release environment. Pass the reviewed IWE checkout with `--iwe`.
+The QIWE Code release signer verifies its public key before signing. Set `QIWE_MODULE_SIGNING_KEY`
+through the project's protected release environment. Pass the reviewed QIWE Code checkout with
+`--qiwe`. Existing scripts can still use `--iwe`. The workflow also accepts the existing
+`IWE_MODULE_SIGNING_KEY` secret.
 
 Packages with native components need compiled files under `.build/<target>/`. Pass each supported
 platform through `--target`. For example, run `python3 tools/package.py next --target macos-aarch64
---iwe ../iwe`. Use `--unsigned` only for local development archives.
+--qiwe ../qiwe`. Use `--unsigned` only for local development archives.
 
 Language packs use separately installed upstream servers. Install the compatible toolchain for the
 project. The adapters for Next.js, Django, and Laravel ship native Rust executables.
@@ -48,12 +58,13 @@ The maintainer keeps the private key at `~/.config/iwe/release-signing/module-re
 with file mode `0600`. Restore the GitHub Actions secret in the `releases` environment:
 
 ```sh
-gh secret set IWE_MODULE_SIGNING_KEY --repo iwe-code/iwe-code-packages --env releases < "$HOME/.config/iwe/release-signing/module-release-ed25519.pem"
+gh secret set QIWE_MODULE_SIGNING_KEY --repo qiwe-code/qiwe-code-packages --env releases < "$HOME/.config/iwe/release-signing/module-release-ed25519.pem"
 ```
 
-If the backup is unavailable, add a new trusted public key to IWE and retain the previous public
-key. Release the editor with both public keys. Pin the release workflow to that reviewed editor
-commit. Set each newly signed package's `minAppVersion` to the first compatible editor release.
+If the backup is unavailable, add a new trusted public key to QIWE Code and retain the previous
+public key. Release the editor with both public keys. Pin the release workflow to that reviewed
+editor commit. Set each newly signed package's `minAppVersion` to the first compatible editor
+release.
 
 ### Apple Silicon verification
 
