@@ -165,6 +165,8 @@ jobs:
 
   publish:
     needs: prepare-release
+    # The local ARM verification path skips the optional hosted verification job.
+    if: "!cancelled() && needs.prepare-release.result == 'success'"
     runs-on: ubuntu-24.04
     permissions:
       contents: write
