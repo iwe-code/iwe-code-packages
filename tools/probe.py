@@ -389,7 +389,7 @@ def check(project, provider, scenarios, args, log, bundled=False, program=None):
             print("PASS", project, method, scenario["marker"], expected, flush=True)
     finally:
         log = client.stop()
-        if not ok and log:
+        if log and (not ok or sys.exc_info()[0] is not None):
             print(log, file=sys.stderr)
     return ok
 

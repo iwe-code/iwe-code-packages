@@ -56,17 +56,14 @@ fn html_jsx_vue_svelte_static_classes_and_keyframes_have_exact_ranges() {
         )
         .unwrap();
         assert_eq!(targets.len(), 1, "{name}: {targets:?}");
-        let target = Url::parse(targets[0]["uri"].as_str().unwrap())
-            .unwrap()
-            .to_file_path()
-            .unwrap();
+        let expected = if matches!(name, "A.vue" | "B.svelte") {
+            &file
+        } else {
+            &css
+        };
         assert_eq!(
-            target,
-            if matches!(name, "A.vue" | "B.svelte") {
-                file
-            } else {
-                css.clone()
-            }
+            targets[0]["uri"],
+            Url::from_file_path(expected).unwrap().as_str()
         );
     }
     let raw = project.read(&css).unwrap();
