@@ -1,2 +1,3 @@
-# Match the Sass formatter's line endings on every project fixture checkout.
+# Keep the formatter fixtures identical on every checkout.
 tests/projects/sass/*.sass text eol=lf
+tests/projects/stylus/*.styl text eol=lf
