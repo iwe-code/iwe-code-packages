@@ -242,6 +242,9 @@ def check(project, provider, scenarios, args, log, bundled=False, program=None):
             settings.setdefault(section, {})
     client = Client(server_command(server, args.adapter), base, settings, log)
     initialization = dict(server.get("initializationOptions", {}))
+    if server.get("program") == "typescript-language-server":
+        # Match the editor's semantic server while the project loads.
+        initialization.setdefault("tsserver", {}).setdefault("useSyntaxServer", "never")
     extensions = initialization.pop("qiweCssCustomData", {})
     if extensions and (base / "package.json").is_file():
         manifest = json.loads((base / "package.json").read_text(encoding="utf8"))
