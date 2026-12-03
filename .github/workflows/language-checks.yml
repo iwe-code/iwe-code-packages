@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".gitattributes"
       - ".github/workflows/language-checks.yml"
       - "packages/**/language.json"
       - "crates/navigation/**"

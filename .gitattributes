@@ -1,0 +1,2 @@
+# Match the Sass formatter's line endings on every project fixture checkout.
+tests/projects/sass/*.sass text eol=lf
