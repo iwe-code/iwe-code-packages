@@ -1,0 +1,8 @@
+{
+  "name": "qiwe-postcss-example",
+  "private": true,
+  "devDependencies": {
+    "postcss": "8.5.34",
+    "postcss-mixins": "12.1.2"
+  }
+}

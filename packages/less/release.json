@@ -1,0 +1,24 @@
+{
+  "id": "less",
+  "kind": "language",
+  "name": {
+    "en": "Less",
+    "ru": "Less",
+    "es": "Less"
+  },
+  "description": {
+    "en": "Complete properties and navigate declarations in Less files.",
+    "ru": "Дополняйте свойства и переходите к объявлениям в файлах Less.",
+    "es": "Completa propiedades y abre declaraciones en archivos Less."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {},
+  "detect": {
+    "extensions": [
+      "less"
+    ]
+  }
+}

@@ -5,7 +5,12 @@ license.workspace = true
 edition.workspace = true
 
 [dependencies]
+ignore = "0.4"
+raffia = "0.13"
 serde_json.workspace = true
+tree-sitter = "0.25.10"
+tree-sitter-html = "0.23.2"
+tree-sitter-typescript = "0.23.2"
 url = "2"
 walkdir = "2"
 

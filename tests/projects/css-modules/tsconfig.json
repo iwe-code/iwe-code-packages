@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "preserve",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowArbitraryExtensions": true
+  },
+  "include": [
+    "**/*"
+  ],
+  "cmkOptions": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "qiwe-pnpm-versions",
+  "private": true,
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "typescript-language-server": "6.1.0"
+  },
+  "packageManager": "pnpm@9.15.1"
+}

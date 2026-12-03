@@ -1,1 +1,6 @@
-<user-card [displayName]="title"></user-card>
+@if (title) {
+  @for (name of names; track name) {
+    <user-card highlight [displayName]="title" [rank]="1" (selected)="select($event)"></user-card>
+    <p>{{ name | caption }}</p>
+  }
+}

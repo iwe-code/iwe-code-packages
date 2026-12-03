@@ -1,0 +1,8 @@
+{
+  "name": "qiwe-stylelint-example",
+  "private": true,
+  "devDependencies": {
+    "stylelint": "16.26.1",
+    "stylelint-no-unsupported-browser-features": "8.1.2"
+  }
+}

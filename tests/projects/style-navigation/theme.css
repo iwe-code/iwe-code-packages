@@ -1,0 +1,3 @@
+@import "./motion.css";
+.card { animation-name: appear; }
+.warn-red { color: red; }

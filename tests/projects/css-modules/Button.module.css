@@ -1,0 +1,4 @@
+.button { color: red; }
+.button-primary { composes: button; }
+:global(.other) { margin: 0; }
+:global(.button) { padding: 0; }

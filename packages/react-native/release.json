@@ -1,0 +1,35 @@
+{
+  "id": "react-native",
+  "kind": "language",
+  "name": {
+    "en": "React Native",
+    "ru": "React Native",
+    "es": "React Native"
+  },
+  "description": {
+    "en": "Complete mobile styles and open their definitions.",
+    "ru": "Дополняйте мобильные стили и переходите к их объявлениям.",
+    "es": "Completa estilos móviles y abre sus definiciones."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {
+    "react": "0.1.0"
+  },
+  "detect": {
+    "requiresPackages": [
+      "react-native"
+    ],
+    "rootFiles": [
+      "package.json"
+    ],
+    "extensions": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx"
+    ]
+  }
+}

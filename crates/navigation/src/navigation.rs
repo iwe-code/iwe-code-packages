@@ -9,6 +9,11 @@ use std::{
 use url::Url;
 use walkdir::WalkDir;
 
+mod kit;
+mod less;
+mod next;
+mod styles;
+
 const MAX_FILE: usize = 2 * 1024 * 1024;
 const MAX_OPEN: usize = 80;
 const SCAN_LIMIT: usize = 24_000;
@@ -16,6 +21,10 @@ const SCAN_LIMIT: usize = 24_000;
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Framework {
     Next,
+    Styles,
+    Less,
+    Nuxt,
+    SvelteKit,
     Django,
     Laravel,
 }
@@ -34,6 +43,8 @@ struct Token<'a> {
 }
 
 enum Link<'a> {
+    Component(&'a str),
+    Composable(&'a str),
     Page(&'a str),
     Template(&'a str),
     Route(&'a str),
@@ -95,7 +106,7 @@ fn tokens(text: &str, framework: Framework) -> Vec<Token<'_>> {
             out.push(Token {
                 value: &text[begin..at],
                 start: begin,
-                literal: !triple && !escaped && byte != b'`',
+                literal: !triple && !escaped && (byte != b'`' || !text[begin..at].contains("${")),
             });
             at += if triple { 3 } else { 1 };
         } else {
@@ -155,7 +166,11 @@ fn template_reference(framework: Framework, source: &str, offset: usize) -> Opti
                 .or_else(|| enclosing_expression(source, offset, "{!!", "!!}"))?;
             reference(framework, tag, local)
         }
-        Framework::Next => None,
+        Framework::Next
+        | Framework::Nuxt
+        | Framework::SvelteKit
+        | Framework::Styles
+        | Framework::Less => None,
     }
 }
 
@@ -167,6 +182,7 @@ fn reference(framework: Framework, source: &str, offset: usize) -> Option<Link<'
     let before = &seq[..index];
     let value = seq[index].value;
     match framework {
+        Framework::Nuxt | Framework::SvelteKit | Framework::Styles | Framework::Less => None,
         Framework::Next => {
             let tag = before
                 .iter()
@@ -180,7 +196,17 @@ fn reference(framework: Framework, source: &str, offset: usize) -> Option<Link<'
                     && w[3].literal
                     && w[3].value == "next/link"
             });
-            (next_link && (is_tail(before, &["href", "="]) || is_tail(before, &["href", "=", "{"])))
+            let direct = is_tail(before, &["href", "="]);
+            let expression = is_tail(before, &["href", "=", "{"])
+                && seq
+                    .get(index + 1)
+                    .is_some_and(|next| !next.literal && next.value == "}");
+            let pathname = is_tail(before, &["href", "=", "{", "{", "pathname", ":"])
+                && seq
+                    .get(index + 1)
+                    .is_some_and(|next| !next.literal && matches!(next.value, "," | "}"));
+            let member_component = before.get(tag + 2).is_some_and(|t| t.value == ".");
+            (next_link && !member_component && (direct || expression || pathname))
                 .then_some(Link::Page(value))
         }
         Framework::Django => {
@@ -315,6 +341,26 @@ impl Project {
             .map(|e| e.into_path())
     }
 
+    pub(super) fn references(
+        &self,
+        path: &Path,
+        line: usize,
+        column: usize,
+        include_declaration: bool,
+    ) -> Option<Vec<Value>> {
+        if self.framework != Framework::Styles {
+            return None;
+        }
+        let text = self.read(path)?;
+        styles::locations(
+            self,
+            path,
+            byte_offset(&text, line, column)?,
+            true,
+            include_declaration,
+        )
+    }
+
     pub(super) fn definitions(
         &self,
         path: &Path,
@@ -323,8 +369,16 @@ impl Project {
     ) -> Option<Vec<Value>> {
         let source = self.read(path)?;
         let offset = byte_offset(&source, line, column)?;
+        if self.framework == Framework::Styles {
+            return styles::locations(self, path, offset, false, false);
+        }
+        if self.framework == Framework::Less {
+            return Some(self.locations(less::definitions(self, path, &source, offset)?));
+        }
         let name = path.file_name()?.to_str()?;
-        let link = if (self.framework == Framework::Django && name.ends_with(".html"))
+        let link = if matches!(self.framework, Framework::Nuxt | Framework::SvelteKit) {
+            kit::reference(self.framework, path, &source, offset)
+        } else if (self.framework == Framework::Django && name.ends_with(".html"))
             || (self.framework == Framework::Laravel && name.ends_with(".blade.php"))
         {
             template_reference(self.framework, &source, offset)
@@ -333,51 +387,17 @@ impl Project {
         }?;
         let mut hits = BTreeSet::new();
         match link {
+            Link::Component(component) => {
+                hits.extend(kit::components(self, component));
+            }
+            Link::Composable(name) => {
+                hits.extend(kit::composables(self, name));
+            }
+            Link::Page(url) if self.framework != Framework::Next => {
+                hits.extend(kit::pages(self, url)?);
+            }
             Link::Page(url) => {
-                let route = url
-                    .split(['?', '#'])
-                    .next()?
-                    .strip_prefix('/')?
-                    .trim_end_matches('/');
-                if url.starts_with("//") || (!route.is_empty() && !valid_relative(route)) {
-                    return None;
-                }
-                let app = if self.root.join("app").is_dir() {
-                    self.root.join("app")
-                } else {
-                    self.root.join("src/app")
-                };
-                for file in self.files(&app) {
-                    if file.file_stem().and_then(|s| s.to_str()) != Some("page")
-                        || !matches!(
-                            file.extension().and_then(|s| s.to_str()),
-                            Some("tsx" | "ts" | "js" | "jsx")
-                        )
-                    {
-                        continue;
-                    }
-                    let dirs = file
-                        .parent()?
-                        .strip_prefix(&app)
-                        .ok()?
-                        .components()
-                        .filter_map(|s| s.as_os_str().to_str())
-                        .collect::<Vec<_>>();
-                    if dirs
-                        .iter()
-                        .any(|s| s.starts_with(['_', '@', '[']) || s.starts_with("(."))
-                    {
-                        continue;
-                    }
-                    let path = dirs
-                        .into_iter()
-                        .filter(|s| !(s.starts_with('(') && s.ends_with(')')))
-                        .collect::<Vec<_>>()
-                        .join("/");
-                    if path == route {
-                        hits.insert((file, 0, 0));
-                    }
-                }
+                hits.extend(next::pages(self, url)?.into_iter().map(|file| (file, 0, 0)));
             }
             Link::Template(name) => {
                 if !valid_relative(name) {
@@ -463,19 +483,21 @@ impl Project {
                 }
             }
         }
-        Some(
-            hits.into_iter()
-                .filter_map(|(file, line, column)| {
-                    let canonical = file.canonicalize().ok()?;
-                    if !canonical.starts_with(&self.root) {
-                        return None;
-                    }
-                    let uri = Url::from_file_path(canonical).ok()?;
-                    let position = json!({"line":line,"character":column});
-                    Some(json!({"uri":uri.as_str(),"range":{"start":position,"end":position}}))
-                })
-                .collect(),
-        )
+        Some(self.locations(hits))
+    }
+
+    fn locations(&self, hits: BTreeSet<(PathBuf, usize, usize)>) -> Vec<Value> {
+        hits.into_iter()
+            .filter_map(|(file, line, column)| {
+                let canonical = file.canonicalize().ok()?;
+                if !canonical.starts_with(&self.root) {
+                    return None;
+                }
+                let uri = Url::from_file_path(canonical).ok()?;
+                let position = json!({"line":line,"character":column});
+                Some(json!({"uri":uri.as_str(),"range":{"start":position,"end":position}}))
+            })
+            .collect()
     }
 }
 

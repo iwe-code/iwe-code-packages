@@ -80,3 +80,14 @@ class PackageTests(unittest.TestCase):
                     True,
                 )
             self.assertFalse(list(output.iterdir()))
+
+    def test_portable_packages_only_offer_platforms_supported_by_their_dependencies(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("package.subprocess.run"):
+            output = Path(tmp)
+            targets = ["linux-x86_64", "macos-aarch64"]
+            for package in ("styled-components", "emotion", "react-native"):
+                archive = pack(package, output, targets, output, output, "org/packages", False)
+                record = json.loads((output / f"{package}-v0.1.0.catalog.json").read_bytes())
+                self.assertEqual(record["platforms"], ["all"] if package == "react-native" else targets)
+                with tarfile.open(archive) as bundle:
+                    self.assertEqual(json.load(bundle.extractfile("manifest.json"))["entry"], {})

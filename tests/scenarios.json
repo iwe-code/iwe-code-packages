@@ -9,7 +9,7 @@
   },
   {
     "project": "vue",
-    "file": "src/App.vue",
+    "file": "src/Completion.vue",
     "method": "completion",
     "marker": "<UserCard  />",
     "offset": 10,
@@ -198,5 +198,800 @@
     "marker": "shop:detail",
     "offset": 4,
     "target": "shop/urls.py"
+  },
+  {
+    "project": "css",
+    "file": "card.css",
+    "method": "definition",
+    "marker": "color: var(--brand)",
+    "offset": 12,
+    "target": "card.css"
+  },
+  {
+    "project": "css",
+    "file": "card.css",
+    "method": "completion",
+    "marker": "display: block",
+    "offset": 9,
+    "label": "block"
+  },
+  {
+    "project": "scss",
+    "file": "card.scss",
+    "method": "definition",
+    "marker": "color: $brand",
+    "offset": 9,
+    "target": "card.scss"
+  },
+  {
+    "project": "scss",
+    "file": "card.scss",
+    "method": "completion",
+    "marker": "display: block",
+    "offset": 9,
+    "label": "block"
+  },
+  {
+    "project": "less",
+    "file": "card.less",
+    "method": "definition",
+    "marker": "color: @brand",
+    "offset": 9,
+    "target": "card.less"
+  },
+  {
+    "project": "less",
+    "file": "card.less",
+    "method": "completion",
+    "marker": "display: block",
+    "offset": 9,
+    "label": "block"
+  },
+  {
+    "project": "next",
+    "file": "app/page.tsx",
+    "method": "definition",
+    "marker": "\"/catalog/blue?size=s#details\"",
+    "offset": 3,
+    "target": "app/(shop)/catalog/[sku]/page.tsx"
+  },
+  {
+    "project": "next",
+    "file": "app/page.tsx",
+    "method": "definition",
+    "marker": "\"/archive\"",
+    "offset": 3,
+    "target": "pages/archive/index.tsx"
+  },
+  {
+    "project": "next",
+    "file": "app/page.tsx",
+    "method": "definition",
+    "marker": "\"/archive/new\"",
+    "offset": 3,
+    "target": "pages/archive/new.tsx"
+  },
+  {
+    "project": "next",
+    "file": "app/page.tsx",
+    "method": "definition",
+    "marker": "\"/archive/report\"",
+    "offset": 3,
+    "target": "pages/archive/[entry].tsx"
+  },
+  {
+    "project": "next",
+    "file": "app/page.tsx",
+    "method": "definition",
+    "marker": "\"/help\"",
+    "offset": 3,
+    "target": "pages/help/[[...topic]].tsx"
+  },
+  {
+    "project": "next",
+    "file": "app/page.tsx",
+    "method": "definition",
+    "marker": "\"/help/editor/navigation\"",
+    "offset": 3,
+    "target": "pages/help/[[...topic]].tsx"
+  },
+  {
+    "project": "astro",
+    "file": "index.astro",
+    "method": "definition",
+    "marker": "<Profile",
+    "offset": 3,
+    "target": "Profile.astro"
+  },
+  {
+    "project": "astro",
+    "file": "index.astro",
+    "method": "definition",
+    "marker": "={person}",
+    "offset": 4,
+    "target": "index.astro"
+  },
+  {
+    "project": "astro",
+    "file": "Profile.astro",
+    "method": "completion",
+    "marker": "display: block",
+    "offset": 9,
+    "label": "block"
+  },
+  {
+    "project": "sass",
+    "file": "app.sass",
+    "method": "definition",
+    "marker": "theme.$brand",
+    "offset": 8,
+    "target": "_tokens.sass"
+  },
+  {
+    "project": "sass",
+    "file": "app.sass",
+    "method": "definition",
+    "marker": "theme.focus-ring",
+    "offset": 8,
+    "target": "_tokens.sass"
+  },
+  {
+    "project": "stylus",
+    "file": "app.styl",
+    "method": "definition",
+    "marker": "color brand",
+    "offset": 8,
+    "target": "tokens.styl"
+  },
+  {
+    "project": "stylus",
+    "file": "app.styl",
+    "method": "definition",
+    "marker": "focusRing()",
+    "offset": 4,
+    "target": "tokens.styl"
+  },
+  {
+    "project": "css-modules",
+    "file": "Button.tsx",
+    "method": "definition",
+    "marker": "styles.button",
+    "offset": 9,
+    "target": "Button.module.css"
+  },
+  {
+    "project": "css-modules",
+    "file": "Button.tsx",
+    "method": "definition",
+    "marker": "button-primary",
+    "offset": 4,
+    "target": "Button.module.css"
+  },
+  {
+    "project": "css-modules",
+    "file": "Button.tsx",
+    "method": "definition",
+    "marker": "other.button",
+    "offset": 8,
+    "target": "Other.module.css"
+  },
+  {
+    "project": "css-modules",
+    "file": "Button.tsx",
+    "method": "completion",
+    "marker": "styles.button",
+    "offset": 7,
+    "label": "button"
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "completion",
+    "marker": "bg-brand",
+    "offset": 3,
+    "label": "bg-brand"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "completion",
+    "marker": "bg-brand",
+    "offset": 3,
+    "label": "bg-brand"
+  },
+  {
+    "project": "postcss",
+    "file": "screen.pcss",
+    "method": "completion",
+    "marker": "@define-mixin",
+    "offset": 2,
+    "label": "@define-mixin"
+  },
+  {
+    "project": "css-modules",
+    "file": "Button.module.css",
+    "method": "definition",
+    "marker": "composes: button",
+    "offset": 12,
+    "target": "Button.module.css"
+  },
+  {
+    "project": "css-modules",
+    "file": "Button.module.css",
+    "method": "references",
+    "marker": ".button",
+    "offset": 3,
+    "target": "Button.tsx"
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "Button.tsx",
+    "method": "completion",
+    "marker": "hover:text-brand",
+    "offset": 11,
+    "label": "text-brand"
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "Button.vue",
+    "method": "completion",
+    "marker": "hover:text-brand",
+    "offset": 11,
+    "label": "text-brand"
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "Button.svelte",
+    "method": "completion",
+    "marker": "hover:text-brand",
+    "offset": 11,
+    "label": "text-brand"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "Button.tsx",
+    "method": "completion",
+    "marker": "hover:text-brand",
+    "offset": 11,
+    "label": "text-brand"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "Button.vue",
+    "method": "completion",
+    "marker": "hover:text-brand",
+    "offset": 11,
+    "label": "text-brand"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "Button.svelte",
+    "method": "completion",
+    "marker": "hover:text-brand",
+    "offset": 11,
+    "label": "text-brand"
+  },
+  {
+    "project": "nuxt",
+    "file": "app.vue",
+    "method": "definition",
+    "marker": "useGreeting()",
+    "offset": 4,
+    "target": "composables/useGreeting.ts"
+  },
+  {
+    "project": "nuxt",
+    "file": "app.vue",
+    "method": "definition",
+    "marker": "<ProfileCard",
+    "offset": 5,
+    "target": "components/ProfileCard.vue"
+  },
+  {
+    "project": "nuxt",
+    "file": "app.vue",
+    "method": "definition",
+    "marker": "/people/ada",
+    "offset": 4,
+    "target": "pages/people/[id].vue"
+  },
+  {
+    "project": "sveltekit",
+    "file": "src/routes/+page.svelte",
+    "method": "definition",
+    "marker": "/people/ada",
+    "offset": 4,
+    "target": "src/routes/(account)/people/[id]/+page.svelte"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "definition",
+    "marker": "[rank]",
+    "offset": 3,
+    "target": "src/user-card.ts"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "definition",
+    "marker": "(selected)",
+    "offset": 3,
+    "target": "src/user-card.ts"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "definition",
+    "marker": "<user-card",
+    "offset": 4,
+    "target": "src/user-card.ts"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "definition",
+    "marker": "highlight",
+    "offset": 4,
+    "target": "src/app.ts"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "definition",
+    "marker": "| caption",
+    "offset": 4,
+    "target": "src/app.ts"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "definition",
+    "marker": "of names",
+    "offset": 5,
+    "target": "src/app.ts"
+  },
+  {
+    "project": "vue",
+    "file": "src/App.vue",
+    "method": "definition",
+    "marker": "displayName=\"Ada\"",
+    "offset": 4,
+    "target": "src/UserCard.vue"
+  },
+  {
+    "project": "vue",
+    "file": "src/App.vue",
+    "method": "definition",
+    "marker": "handleSelect\" v-slot",
+    "offset": 3,
+    "target": "src/App.vue"
+  },
+  {
+    "project": "vue",
+    "file": "src/UserCard.vue",
+    "method": "hover",
+    "marker": "box-sizing",
+    "offset": 4,
+    "documentation": "width"
+  },
+  {
+    "project": "svelte",
+    "file": "src/App.svelte",
+    "method": "definition",
+    "marker": "<Counter",
+    "offset": 4,
+    "target": "src/Counter.svelte"
+  },
+  {
+    "project": "svelte",
+    "file": "src/App.svelte",
+    "method": "definition",
+    "marker": "bind:value",
+    "offset": 7,
+    "target": "src/Counter.svelte"
+  },
+  {
+    "project": "svelte",
+    "file": "src/Counter.svelte",
+    "method": "hover",
+    "marker": "box-sizing",
+    "offset": 4,
+    "documentation": "width"
+  },
+  {
+    "project": "sveltekit",
+    "file": "src/routes/+page.svelte",
+    "method": "definition",
+    "marker": "$lib/Greeting.svelte",
+    "offset": 8,
+    "target": "src/lib/Greeting.svelte",
+    "provider": "svelte"
+  },
+  {
+    "project": "sveltekit",
+    "file": "src/routes/+page.svelte",
+    "method": "definition",
+    "marker": "data.title",
+    "offset": 7,
+    "target": "src/routes/+page.ts",
+    "provider": "svelte"
+  },
+  {
+    "project": "vue",
+    "file": "src/App.vue",
+    "method": "definition",
+    "marker": "v-slot=\"{ label",
+    "offset": 11,
+    "target": "src/UserCard.vue"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.ts",
+    "method": "definition",
+    "marker": "styleUrl: './app.css'",
+    "offset": 16,
+    "target": "src/app.css"
+  },
+  {
+    "project": "angular",
+    "file": "src/user-card.ts",
+    "method": "hover",
+    "marker": "box-sizing",
+    "offset": 4,
+    "documentation": "width",
+    "editorOnly": true
+  },
+  {
+    "project": "astro",
+    "file": "index.astro",
+    "method": "definition",
+    "marker": "displayName={person}",
+    "offset": 4,
+    "target": "Profile.astro"
+  },
+  {
+    "project": "scss",
+    "file": "theme-card.scss",
+    "method": "definition",
+    "marker": "\"theme\"",
+    "offset": 3,
+    "target": "_theme.scss",
+    "documentLink": true
+  },
+  {
+    "project": "scss",
+    "file": "_theme.scss",
+    "method": "definition",
+    "marker": "\"tokens\"",
+    "offset": 3,
+    "target": "_tokens.scss",
+    "documentLink": true
+  },
+  {
+    "project": "scss",
+    "file": "theme-card.scss",
+    "method": "definition",
+    "marker": "t.focus-ring",
+    "offset": 5,
+    "target": "_tokens.scss"
+  },
+  {
+    "project": "scss",
+    "file": "theme-card.scss",
+    "method": "definition",
+    "marker": "color: t.$brand",
+    "offset": 12,
+    "target": "_tokens.scss"
+  },
+  {
+    "project": "scss",
+    "file": "theme-card.scss",
+    "method": "definition",
+    "marker": "t.scale",
+    "offset": 4,
+    "target": "_tokens.scss"
+  },
+  {
+    "project": "less",
+    "file": "theme-card.less",
+    "method": "definition",
+    "marker": "\"tokens\"",
+    "offset": 3,
+    "target": "tokens.less",
+    "bundledAdapter": true
+  },
+  {
+    "project": "less",
+    "file": "theme-card.less",
+    "method": "definition",
+    "marker": ".focus-ring",
+    "offset": 5,
+    "target": "tokens.less",
+    "bundledAdapter": true
+  },
+  {
+    "project": "less",
+    "file": "theme-card.less",
+    "method": "definition",
+    "marker": "color: @brand",
+    "offset": 10,
+    "target": "tokens.less",
+    "bundledAdapter": true
+  },
+  {
+    "project": "scss",
+    "file": "theme-card.scss",
+    "method": "definition",
+    "marker": "outline-color: t.$brand",
+    "offset": 20,
+    "target": "_tokens.scss"
+  },
+  {
+    "project": "less",
+    "file": "theme-card.less",
+    "method": "definition",
+    "marker": "outline-color: @brand",
+    "offset": 18,
+    "target": "tokens.less",
+    "bundledAdapter": true
+  },
+  {
+    "project": "less",
+    "file": "theme-card.less",
+    "method": "hover",
+    "marker": "outline-color",
+    "offset": 5,
+    "documentation": "outline"
+  },
+  {
+    "project": "scss",
+    "file": "theme-card.scss",
+    "method": "hover",
+    "marker": "outline-color",
+    "offset": 5,
+    "documentation": "outline"
+  },
+  {
+    "project": "vue",
+    "file": "src/App.vue",
+    "method": "definition",
+    "marker": "@select",
+    "offset": 3,
+    "target": "src/UserCard.vue",
+    "editorOnly": true
+  },
+  {
+    "project": "react",
+    "file": "src/App.tsx",
+    "method": "hover",
+    "marker": "displayName=",
+    "offset": 3,
+    "documentation": "Name shown to visitors"
+  },
+  {
+    "project": "react",
+    "file": "src/App.tsx",
+    "method": "definition",
+    "marker": "displayName=",
+    "offset": 3,
+    "target": "src/UserCard.tsx"
+  },
+  {
+    "project": "react",
+    "file": "src/Suggestions.tsx",
+    "method": "completion",
+    "marker": "<UserCa",
+    "offset": 7,
+    "label": "UserCard"
+  },
+  {
+    "project": "react",
+    "file": "src/Legacy.jsx",
+    "method": "definition",
+    "marker": "{makeTitle('Ada')",
+    "offset": 4,
+    "target": "src/makeTitle.js"
+  },
+  {
+    "project": "react",
+    "file": "src/makeTitle.js",
+    "method": "hover",
+    "marker": "makeTitle(name)",
+    "offset": 4,
+    "documentation": "string"
+  },
+  {
+    "project": "typescript",
+    "file": "src/app.ts",
+    "method": "typeDefinition",
+    "marker": "service.format",
+    "offset": 2,
+    "target": "src/contract.ts"
+  },
+  {
+    "project": "typescript",
+    "file": "src/app.ts",
+    "method": "implementation",
+    "marker": "service.format",
+    "offset": 10,
+    "target": "src/contract.ts"
+  },
+  {
+    "project": "nuxt",
+    "provider": "typescript",
+    "file": "nuxt.config.ts",
+    "method": "definition",
+    "marker": "compatibilityDate",
+    "offset": 4,
+    "target": "node_modules/@nuxt/schema/dist/index.d.ts"
+  },
+  {
+    "project": "sveltekit",
+    "provider": "svelte",
+    "file": "src/routes/+page.svelte",
+    "method": "definition",
+    "marker": "./caption",
+    "offset": 4,
+    "target": "src/routes/caption.ts"
+  },
+  {
+    "project": "vue",
+    "file": "src/Completion.vue",
+    "method": "completion",
+    "marker": "<UserC />",
+    "offset": 6,
+    "label": "UserCard"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "index.html",
+    "method": "definition",
+    "marker": "\"card\"",
+    "offset": 2,
+    "target": "theme.css"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "\"card\"",
+    "offset": 2,
+    "target": "theme.css"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "Inline.vue",
+    "method": "definition",
+    "marker": "card: active",
+    "offset": 2,
+    "target": "Inline.vue"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "Inline.svelte",
+    "method": "definition",
+    "marker": "class:card",
+    "offset": 8,
+    "target": "Inline.svelte"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "theme.css",
+    "method": "definition",
+    "marker": "appear;",
+    "offset": 2,
+    "target": "motion.css"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "motion.css",
+    "method": "references",
+    "marker": "appear {",
+    "offset": 2,
+    "target": "theme.css"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "theme.css",
+    "method": "references",
+    "marker": ".card",
+    "offset": 2,
+    "target": "App.tsx"
+  },
+  {
+    "project": "style-navigation",
+    "provider": "css",
+    "bundledAdapter": true,
+    "file": "theme.css",
+    "method": "references",
+    "marker": ".card",
+    "offset": 2,
+    "target": "index.html"
+  },
+  {
+    "project": "vite-aliases",
+    "provider": "typescript",
+    "file": "entry.ts",
+    "method": "definition",
+    "marker": "@shared/token",
+    "offset": 4,
+    "target": "typed/token.ts"
+  },
+  {
+    "project": "vite-aliases",
+    "provider": "typescript",
+    "file": "entry.ts",
+    "method": "definition",
+    "marker": "@collision/token",
+    "offset": 4,
+    "target": "typed/token.ts"
+  },
+  {
+    "project": "vite-aliases",
+    "provider": "typescript",
+    "file": "nested/app.js",
+    "method": "definition",
+    "marker": "@shared/token",
+    "offset": 4,
+    "target": "runtime/token.ts"
+  },
+  {
+    "project": "typescript",
+    "file": "src/badge-consumer.ts",
+    "method": "definition",
+    "marker": "'@/badges'",
+    "offset": 4,
+    "target": "src/badges/index.ts",
+    "targetLine": 0
+  },
+  {
+    "project": "typescript",
+    "file": "src/badge-consumer.ts",
+    "method": "definition",
+    "marker": "options: BadgeOptions",
+    "offset": 12,
+    "target": "src/badges/badge.ts",
+    "targetLine": 0
+  },
+  {
+    "project": "typescript",
+    "file": "src/badge-consumer.ts",
+    "method": "definition",
+    "marker": "createBadge(options)",
+    "offset": 4,
+    "target": "src/badges/badge.ts",
+    "targetLine": 4
+  },
+  {
+    "project": "typescript",
+    "file": "src/badge-consumer.ts",
+    "method": "definition",
+    "marker": "labelBadge(badge)",
+    "offset": 4,
+    "target": "src/badges/badge.ts",
+    "targetLine": 8
   }
 ]

@@ -1,0 +1,8 @@
+{
+  "name": "qiwe-css-modules-example",
+  "private": true,
+  "devDependencies": {
+    "@css-modules-kit/ts-plugin": "1.4.2",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,11 @@
+@use "theme" as t;
+
+.card {
+  @include t.focus-ring(t.$brand);
+  color: t.$brand;
+  padding: t.scale(2);
+
+  &:focus-visible {
+    outline-color: t.$brand;
+  }
+}

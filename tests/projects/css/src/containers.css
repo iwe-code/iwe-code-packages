@@ -1,0 +1,13 @@
+@layer components {
+  .card {
+    --card-gap: 12px;
+    container: card / inline-size;
+
+    @container card (min-width: 24rem) {
+      & > .title {
+        padding-inline: var(--card-gap);
+        display: grid;
+      }
+    }
+  }
+}

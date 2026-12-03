@@ -1,0 +1,35 @@
+{
+  "id": "eslint",
+  "kind": "language",
+  "name": {
+    "en": "ESLint",
+    "ru": "ESLint",
+    "es": "ESLint"
+  },
+  "description": {
+    "en": "Inspect JavaScript and apply the fixes from project ESLint rules.",
+    "ru": "Проверяйте JavaScript и применяйте исправления по правилам ESLint проекта.",
+    "es": "Comprueba JavaScript y aplica las correcciones de ESLint del proyecto."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {},
+  "detect": {
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "eslint"
+    ],
+    "extensions": [
+      "js",
+      "mjs",
+      "cjs",
+      "jsx",
+      "ts",
+      "tsx"
+    ]
+  }
+}

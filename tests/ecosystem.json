@@ -1,0 +1,299 @@
+{
+  "tools": {
+    "@css-modules-kit/ts-plugin": "1.4.2",
+    "@linaria/core": "8.4.0",
+    "@mdx-js/mdx": "3.1.1",
+    "@pandacss/dev": "2.6.0",
+    "@solidjs/web": "2.0.4",
+    "@tailwindcss/language-server": "0.16.0",
+    "@types/react": "19.1.2",
+    "@vanilla-extract/css": "1.21.3",
+    "less": "4.9.1",
+    "lit": "3.3.3",
+    "nativewind": "4.2.7",
+    "preact": "11.2.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "sass": "1.108.2",
+    "solid-js": "2.0.4",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.8.3",
+    "typescript-language-server": "6.1.0",
+    "unocss": "66.13.0",
+    "vscode-langservers-extracted": "4.10.0"
+  },
+  "projects": {
+    "less-mod": {
+      "dependencies": [
+        "less",
+        "@css-modules-kit/ts-plugin"
+      ],
+      "compilerOptions": {
+        "allowArbitraryExtensions": true
+      },
+      "files": {
+        "card.module.less": "@brand: red;\n.card { color: @brand; }\n",
+        "card.ts": "import styles from './card.module.less';\nexport const card = styles.card;\n"
+      },
+      "cmkOptions": {
+        "enabled": true
+      }
+    },
+    "linaria": {
+      "dependencies": [
+        "@linaria/core"
+      ],
+      "compilerOptions": {},
+      "files": {
+        "card.ts": "import { css } from '@linaria/core';\nexport const card = css`background-color: blue;`;\n"
+      }
+    },
+    "lit": {
+      "dependencies": [
+        "lit"
+      ],
+      "compilerOptions": {},
+      "files": {
+        "card.ts": "import { LitElement, css, html } from 'lit';\nexport class Card extends LitElement {\n  static styles = css`:host { background-color: blue; }`;\n  render() { return html`<button aria-label=\"Card\">${this.caption}</button>`; }\n  caption = 'Card';\n}\n"
+      }
+    },
+    "mdx": {
+      "dependencies": [
+        "@mdx-js/mdx",
+        "react"
+      ],
+      "compilerOptions": {},
+      "files": {
+        "Badge.tsx": "export const Badge = (props: {tone: string}) => <span>{props.tone}</span>;\n",
+        "Doc.mdx": "import { Badge } from \"./Badge\"\n\n# Guide\n\n<Badge tone=\"quiet\" />\n"
+      }
+    },
+    "nw": {
+      "dependencies": [
+        "nativewind",
+        "react-native",
+        "tailwindcss",
+        "react"
+      ],
+      "compilerOptions": {},
+      "files": {
+        "App.tsx": "import { View } from 'react-native';\nexport const App = () => <View className=\"bg-brand\" />;\n",
+        "global.css": "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n",
+        "nativewind-env.d.ts": "/// <reference types=\"nativewind/types\" />\n",
+        "tailwind.config.cjs": "module.exports = {content: ['./App.tsx'], presets:[require('nativewind/preset')], theme:{extend:{colors:{brand:'#3366ff'}}}};\n"
+      }
+    },
+    "panda": {
+      "dependencies": [
+        "@pandacss/dev"
+      ],
+      "compilerOptions": {},
+      "files": {
+        "card.ts": "import { css } from './styled-system/css';\nexport const card = css({color: 'brand'});\nimport { token } from './styled-system/tokens';\nexport const brand = token('colors.brand');\n",
+        "panda.config.ts": "import { defineConfig } from '@pandacss/dev';\nexport default defineConfig({include:['./*.ts'],outdir:'styled-system',strictTokens:true,theme:{extend:{tokens:{colors:{brand:{value:'#3366ff'}}}}}});\n"
+      }
+    },
+    "preact": {
+      "dependencies": [
+        "preact"
+      ],
+      "compilerOptions": {
+        "jsxImportSource": "preact"
+      },
+      "files": {
+        "App.tsx": "import { Badge } from './Badge';\nexport const App = () => <Badge tone=\"quiet\" />;\n",
+        "Badge.tsx": "export function Badge(props: {tone: 'quiet' | 'loud'}) { return <span>{props.tone}</span>; }\n"
+      }
+    },
+    "sass-mod": {
+      "dependencies": [
+        "sass",
+        "@css-modules-kit/ts-plugin"
+      ],
+      "compilerOptions": {
+        "allowArbitraryExtensions": true
+      },
+      "files": {
+        "card.module.scss": "$brand: red;\n.card { color: $brand; }\n",
+        "card.ts": "import styles from './card.module.scss';\nexport const card = styles.card;\n"
+      },
+      "cmkOptions": {
+        "enabled": true
+      }
+    },
+    "solid": {
+      "dependencies": [
+        "solid-js",
+        "@solidjs/web"
+      ],
+      "compilerOptions": {
+        "jsx": "preserve",
+        "jsxImportSource": "@solidjs/web"
+      },
+      "files": {
+        "App.tsx": "import { createSignal } from 'solid-js';\nimport { initial } from './state';\nconst [count] = createSignal(initial);\nexport function App() { return <button>{count()}</button>; }\n",
+        "state.ts": "export const initial = 3;\n"
+      }
+    },
+    "uno": {
+      "dependencies": [
+        "unocss",
+        "react"
+      ],
+      "compilerOptions": {},
+      "files": {
+        "App.tsx": "export const App = () => <main className=\"qiwe-card\" />;\n",
+        "uno.config.ts": "import { defineConfig, presetWind3 } from 'unocss';\nexport default defineConfig({presets: [presetWind3()], shortcuts: {'qiwe-card': 'p-4 rounded'}});\n"
+      }
+    },
+    "vanilla": {
+      "dependencies": [
+        "@vanilla-extract/css"
+      ],
+      "compilerOptions": {},
+      "files": {
+        "card.css.ts": "import { style } from '@vanilla-extract/css';\nimport { vars } from './theme.css';\nexport const card = style({color: vars.color.brand});\n",
+        "screen.css": ".card { color: var(--color-brand__16taw0g0); }\n",
+        "theme.css.ts": "import { createThemeContract } from '@vanilla-extract/css';\nexport const vars = createThemeContract({ color: { brand: null } });\n"
+      }
+    }
+  },
+  "operations": [
+    {
+      "project": "uno",
+      "file": "App.tsx",
+      "method": "hover",
+      "marker": "qiwe-card",
+      "offset": 4,
+      "documentation": "padding"
+    },
+    {
+      "project": "nw",
+      "file": "App.tsx",
+      "method": "completion",
+      "marker": "bg-brand",
+      "offset": 3,
+      "label": "bg-brand"
+    },
+    {
+      "project": "vanilla",
+      "file": "card.css.ts",
+      "method": "definition",
+      "marker": "vars.color.brand",
+      "offset": 13,
+      "target": "theme.css.ts"
+    },
+    {
+      "project": "panda",
+      "file": "card.ts",
+      "method": "completion",
+      "marker": "'brand'",
+      "offset": 2,
+      "label": "brand"
+    },
+    {
+      "project": "linaria",
+      "file": "card.ts",
+      "method": "hover",
+      "marker": "background-color",
+      "offset": 4,
+      "documentation": "background"
+    },
+    {
+      "project": "less-mod",
+      "file": "card.ts",
+      "method": "definition",
+      "marker": "styles.card",
+      "offset": 9,
+      "target": "card.module.less"
+    },
+    {
+      "project": "sass-mod",
+      "file": "card.ts",
+      "method": "definition",
+      "marker": "styles.card",
+      "offset": 9,
+      "target": "card.module.scss"
+    },
+    {
+      "project": "solid",
+      "file": "App.tsx",
+      "method": "definition",
+      "marker": "{count()}",
+      "offset": 4,
+      "target": "App.tsx"
+    },
+    {
+      "project": "solid",
+      "file": "App.tsx",
+      "method": "hover",
+      "marker": "{count()}",
+      "offset": 4,
+      "documentation": "number"
+    },
+    {
+      "project": "preact",
+      "file": "App.tsx",
+      "method": "completion",
+      "marker": "<Badge tone=",
+      "offset": 7,
+      "label": "tone"
+    },
+    {
+      "project": "preact",
+      "file": "App.tsx",
+      "method": "definition",
+      "marker": "<Badge tone=",
+      "offset": 3,
+      "target": "Badge.tsx"
+    },
+    {
+      "project": "lit",
+      "file": "card.ts",
+      "method": "hover",
+      "marker": "background-color",
+      "offset": 4,
+      "documentation": "background"
+    },
+    {
+      "project": "lit",
+      "file": "card.ts",
+      "method": "hover",
+      "marker": "aria-label",
+      "offset": 3,
+      "documentation": "aria"
+    },
+    {
+      "project": "lit",
+      "file": "card.ts",
+      "method": "definition",
+      "marker": "this.caption",
+      "offset": 8,
+      "target": "card.ts"
+    },
+    {
+      "project": "mdx",
+      "file": "Doc.mdx",
+      "method": "definition",
+      "marker": "<Badge tone",
+      "offset": 3,
+      "target": "Badge.tsx"
+    },
+    {
+      "project": "vanilla",
+      "method": "definition",
+      "file": "screen.css",
+      "marker": "--color-brand__16taw0g0",
+      "offset": 4,
+      "target": "theme.css.ts"
+    },
+    {
+      "project": "panda",
+      "file": "card.ts",
+      "method": "completion",
+      "marker": "'colors.brand'",
+      "offset": 2,
+      "label": "colors.brand"
+    }
+  ]
+}

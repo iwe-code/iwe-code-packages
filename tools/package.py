@@ -32,6 +32,28 @@ def add(archive, name, content):
     archive.addfile(member, io.BytesIO(content))
 
 
+def uses_adapter(profile):
+    return any(not route["server"].get("program") for route in profile["routes"])
+
+
+def has_native_dependency(dependencies):
+    pending = list(dependencies)
+    visited = set()
+    while pending:
+        identifier = pending.pop()
+        if identifier in visited:
+            continue
+        visited.add(identifier)
+        package = ROOT / "packages" / identifier
+        release = json.loads((package / "release.json").read_bytes())
+        if release["kind"] == "module" or (
+            release["kind"] == "language" and uses_adapter(json.loads((package / "language.json").read_bytes()))
+        ):
+            return True
+        pending.extend(release["dependencies"])
+    return False
+
+
 def pack(package_id, binaries, targets, signer, output, repository, unsigned):
     package_id = {"qiwe-counter": "iwe-counter", "qiwe-tide": "iwe-tide"}.get(package_id, package_id)
     if package_id not in {p.name for p in (ROOT / "packages").iterdir() if p.is_dir()}:
@@ -71,9 +93,7 @@ def pack(package_id, binaries, targets, signer, output, repository, unsigned):
                 if descriptor["id"] != package_id or descriptor["version"] != version:
                     raise ValueError("Descriptor identity mismatch")
                 payload["assets/language.json"] = profile
-                if any(
-                    not route["server"].get("program") for route in descriptor["routes"]
-                ):
+                if uses_adapter(descriptor):
                     binary = "iwe-framework-navigation"
             else:
                 manifest.update(
@@ -84,13 +104,14 @@ def pack(package_id, binaries, targets, signer, output, repository, unsigned):
                     description=release["description"],
                 )
                 binary = "iwe-counter"
-            if binary:
+            if binary or has_native_dependency(release["dependencies"]):
                 if not targets:
-                    raise ValueError("Specify targets for this package")
+                    raise ValueError("Specify targets for this package and its native dependencies")
                 platforms = sorted(set(targets))
+                if not set(platforms).issubset(TARGETS):
+                    raise ValueError("Unknown target")
+            if binary:
                 for target in platforms:
-                    if target not in TARGETS:
-                        raise ValueError("Unknown target")
                     exe = binary + (".exe" if target.startswith("windows-") else "")
                     payload[f"binaries/{target}/{exe}"] = (
                         binaries / target / exe

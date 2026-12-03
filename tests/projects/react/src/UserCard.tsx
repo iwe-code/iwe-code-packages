@@ -1,1 +1,5 @@
-export function UserCard(props: {displayName: string}) { return <span>{props.displayName}</span>; }
+export interface UserCardProps {
+  /** Name shown to visitors. */
+  displayName: string;
+}
+export function UserCard(props: UserCardProps) { return <span>{props.displayName}</span>; }

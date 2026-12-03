@@ -1,0 +1,8 @@
+@define-mixin focusRing {
+  outline: 2px solid red;
+}
+
+.button {
+  @mixin focusRing;
+  color: red;
+}

@@ -1,0 +1,5 @@
+:root { --brand: #3366ff; }
+.card {
+  color: var(--brand);
+  display: block;
+}

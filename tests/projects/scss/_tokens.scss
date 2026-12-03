@@ -1,0 +1,7 @@
+$brand: #3366ff;
+@mixin focus-ring($color) {
+  outline: 2px solid $color;
+}
+@function scale($step) {
+  @return $step * 4px;
+}

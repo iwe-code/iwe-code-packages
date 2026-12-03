@@ -1,0 +1,7 @@
+{
+  "name": "qiwe-tailwind-v4",
+  "private": true,
+  "devDependencies": {
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "emotion",
+  "kind": "language",
+  "name": {
+    "en": "Emotion",
+    "ru": "Emotion",
+    "es": "Emotion"
+  },
+  "description": {
+    "en": "Edit CSS templates and navigate typed Emotion themes.",
+    "ru": "Редактируйте шаблоны CSS и переходите к типам тем Emotion.",
+    "es": "Edita plantillas CSS y navega por temas tipados de Emotion."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {
+    "react": "0.1.0",
+    "css": "0.1.0"
+  },
+  "detect": {
+    "requiresPackages": [
+      "@emotion/react",
+      "@emotion/styled",
+      "@emotion/css"
+    ],
+    "rootFiles": [
+      "package.json"
+    ],
+    "extensions": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx"
+    ]
+  }
+}

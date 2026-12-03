@@ -36,6 +36,9 @@ Packages with native components need compiled files under `.build/<target>/`. Pa
 platform through `--target`. For example, run `python3 tools/package.py next --target macos-aarch64
 --qiwe ../qiwe`. Use `--unsigned` only for local development archives.
 
+When packaging a portable profile with a native dependency, pass the dependency's published targets.
+The store offers the profile on those platforms.
+
 Language packs use separately installed upstream servers. Install the compatible toolchain for the
 project. The adapters for Next.js, Django, and Laravel ship native Rust executables.
 

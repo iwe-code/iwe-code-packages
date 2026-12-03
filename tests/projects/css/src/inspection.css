@@ -1,0 +1,25 @@
+:root {
+  --tint: oklch(62% 0.16 250 / 50%);
+  --mix: color-mix(in srgb, red 25%, blue);
+}
+
+.sample {
+  color: blue;
+  margin: 1px 2px;
+}
+
+#panel .sample {
+  color: red;
+}
+
+[data-theme="dark"] #panel .sample {
+  color: white;
+}
+
+.tint {
+  color: var(--tint);
+}
+
+.mixture {
+  color: var(--mix);
+}

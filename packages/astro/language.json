@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "astro",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "astro": "astro"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "astro"
+      ],
+      "priority": 20,
+      "server": {
+        "program": "astro-ls",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "@astrojs/language-server",
+        "npmVersion": ">=2.17.3, <3.0.0",
+        "initializationOptions": {
+          "typescript": {
+            "tsdk": "${typescriptSdk}"
+          }
+        },
+        "requiresNodeModules": [
+          "astro",
+          "typescript"
+        ]
+      }
+    }
+  ]
+}

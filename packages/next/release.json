@@ -7,11 +7,11 @@
     "es": "Next.js"
   },
   "description": {
-    "en": "Open App Router pages from literal Link destinations.",
-    "ru": "Открывайте страницы App Router по явно указанному пути в Link.",
-    "es": "Abre páginas de App Router desde rutas literales en Link."
+    "en": "Open App Router and Pages Router pages from literal Link destinations.",
+    "ru": "Переходите из Link к страницам App Router и Pages Router по указанному пути.",
+    "es": "Abre páginas de App Router y Pages Router desde rutas literales en Link."
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "author": "QIWE Code",
   "minAppVersion": "1.6.8",

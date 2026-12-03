@@ -1,0 +1,10 @@
+{
+  "name": "qiwe-vite-aliases",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "typescript-language-server": "6.1.0",
+    "vite": "7.2.2"
+  }
+}

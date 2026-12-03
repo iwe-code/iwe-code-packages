@@ -1,0 +1,10 @@
+---
+interface Props {
+  displayName: string;
+}
+const { displayName } = Astro.props;
+---
+<h2>{displayName}</h2>
+<style>
+  h2 { display: block; }
+</style>

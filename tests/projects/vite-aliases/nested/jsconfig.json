@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@shared/*": [
+        "../runtime/*"
+      ]
+    }
+  },
+  "include": [
+    "*.js"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "eslint",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "js": "javascript",
+        "mjs": "javascript",
+        "cjs": "javascript",
+        "jsx": "javascriptreact",
+        "ts": "typescript",
+        "tsx": "typescriptreact"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "eslint"
+      ],
+      "methods": [
+        "textDocument/diagnostic",
+        "textDocument/codeAction"
+      ],
+      "priority": 40,
+      "server": {
+        "program": "vscode-eslint-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "vscode-langservers-extracted",
+        "npmVersion": ">=4.10.0, <5.0.0",
+        "requiresNodeModules": [
+          "eslint"
+        ],
+        "settings": {
+          "validate": "on",
+          "packageManager": "npm",
+          "run": "onSave",
+          "workingDirectory": {
+            "mode": "auto"
+          },
+          "experimental": {
+            "useFlatConfig": false
+          },
+          "useFlatConfig": true,
+          "codeActionOnSave": {
+            "mode": "all"
+          },
+          "codeAction": {
+            "disableRuleComment": {
+              "enable": false
+            },
+            "showDocumentation": {
+              "enable": false
+            }
+          },
+          "problems": {
+            "shortenToSingleLine": false
+          },
+          "rulesCustomizations": [],
+          "format": false,
+          "nodePath": null
+        }
+      }
+    }
+  ]
+}

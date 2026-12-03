@@ -1,0 +1,36 @@
+{
+  "id": "styled-components",
+  "kind": "language",
+  "name": {
+    "en": "styled-components",
+    "ru": "styled-components",
+    "es": "styled-components"
+  },
+  "description": {
+    "en": "Edit CSS templates and typed themes in styled components.",
+    "ru": "Редактируйте шаблоны CSS и типизированные темы в styled-components.",
+    "es": "Edita plantillas CSS y temas tipados en styled-components."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {
+    "react": "0.1.0",
+    "css": "0.1.0"
+  },
+  "detect": {
+    "requiresPackages": [
+      "styled-components"
+    ],
+    "rootFiles": [
+      "package.json"
+    ],
+    "extensions": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx"
+    ]
+  }
+}

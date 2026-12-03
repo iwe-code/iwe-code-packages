@@ -1,0 +1,36 @@
+{
+  "id": "postcss",
+  "kind": "language",
+  "name": {
+    "en": "PostCSS",
+    "ru": "PostCSS",
+    "es": "PostCSS"
+  },
+  "description": {
+    "en": "Edit PostCSS stylesheets and configured plugin directives.",
+    "ru": "Редактируйте файлы PostCSS и директивы подключённых плагинов.",
+    "es": "Edita hojas PostCSS y directivas de los complementos configurados."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {},
+  "detect": {
+    "extensions": [
+      "pcss",
+      "postcss",
+      "css"
+    ],
+    "rootFiles": [
+      "postcss.config.js",
+      "postcss.config.cjs",
+      "postcss.config.mjs",
+      "postcss.config.ts",
+      ".postcssrc",
+      ".postcssrc.json",
+      ".postcssrc.js",
+      ".postcssrc.cjs"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "indentWidth": 2,
+  "plugins": [
+    "https://plugins.dprint.dev/g-plane/malva-v0.16.1.wasm"
+  ]
+}

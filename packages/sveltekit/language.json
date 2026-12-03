@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "sveltekit",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "svelte": "svelte"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "@sveltejs/kit"
+      ],
+      "methods": [
+        "textDocument/definition"
+      ],
+      "priority": 50,
+      "server": {
+        "args": [
+          "sveltekit"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "qiwe-eslint-example",
+  "private": true,
+  "devDependencies": {
+    "eslint": "9.39.1"
+  }
+}

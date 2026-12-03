@@ -1,0 +1,25 @@
+{
+  "id": "stylus",
+  "kind": "language",
+  "name": {
+    "en": "Stylus",
+    "ru": "Stylus",
+    "es": "Stylus"
+  },
+  "description": {
+    "en": "Complete properties and navigate variables in Stylus stylesheets.",
+    "ru": "Дополняйте свойства и переходите к переменным в файлах Stylus.",
+    "es": "Completa propiedades y abre variables en hojas de estilos Stylus."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {},
+  "detect": {
+    "extensions": [
+      "styl",
+      "stylus"
+    ]
+  }
+}

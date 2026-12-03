@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "stylelint",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "css": "css",
+        "pcss": "postcss",
+        "postcss": "postcss",
+        "scss": "scss",
+        "less": "less"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "stylelint"
+      ],
+      "methods": [
+        "textDocument/diagnostic",
+        "textDocument/codeAction"
+      ],
+      "priority": 40,
+      "server": {
+        "program": "stylelint-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "@stylelint/language-server",
+        "npmVersion": ">=1.2.0, <2.0.0",
+        "requiresNodeModules": [
+          "stylelint"
+        ],
+        "settings": {
+          "stylelint": {
+            "validate": [
+              "css",
+              "postcss",
+              "scss",
+              "less"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

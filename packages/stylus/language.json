@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "stylus",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "styl": "stylus",
+        "stylus": "stylus"
+      },
+      "server": {
+        "program": "stylus-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "stylus-language-server",
+        "npmVersion": ">=0.12.0, <0.13.0"
+      }
+    }
+  ]
+}

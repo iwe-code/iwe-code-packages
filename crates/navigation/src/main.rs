@@ -41,6 +41,10 @@ fn path(uri: &Value) -> Option<std::path::PathBuf> {
 
 fn main() -> io::Result<()> {
     let framework = match std::env::args().nth(1).as_deref() {
+        Some("less") => Framework::Less,
+        Some("styles") => Framework::Styles,
+        Some("nuxt") => Framework::Nuxt,
+        Some("sveltekit") => Framework::SvelteKit,
         Some("next") => Framework::Next,
         Some("django") => Framework::Django,
         Some("laravel") => Framework::Laravel,
@@ -55,7 +59,7 @@ fn main() -> io::Result<()> {
         let result = match message["method"].as_str() {
             Some("initialize") => {
                 project = path(&params["rootUri"]).and_then(|root| Project::new(framework, root));
-                json!({"capabilities":{"textDocumentSync":1,"definitionProvider":true,"positionEncoding":"utf-16"}})
+                json!({"capabilities":{"textDocumentSync":1,"definitionProvider":true,"referencesProvider":framework==Framework::Styles,"positionEncoding":"utf-16"}})
             }
             Some("textDocument/didOpen" | "textDocument/didChange") => {
                 if let (Some(project), Some(path), Some(text)) = (
@@ -77,22 +81,32 @@ fn main() -> io::Result<()> {
                 }
                 continue;
             }
-            Some("textDocument/definition") => {
+            Some(method @ ("textDocument/definition" | "textDocument/references")) => {
                 let targets = path(&document["uri"])
                     .and_then(|path| {
-                        project.as_ref()?.definitions(
-                            &path,
-                            params
-                                .pointer("/position/line")?
-                                .as_u64()?
-                                .try_into()
-                                .ok()?,
-                            params
-                                .pointer("/position/character")?
-                                .as_u64()?
-                                .try_into()
-                                .ok()?,
-                        )
+                        let project = project.as_ref()?;
+                        let line = params
+                            .pointer("/position/line")?
+                            .as_u64()?
+                            .try_into()
+                            .ok()?;
+                        let column = params
+                            .pointer("/position/character")?
+                            .as_u64()?
+                            .try_into()
+                            .ok()?;
+                        if method == "textDocument/references" {
+                            project.references(
+                                &path,
+                                line,
+                                column,
+                                params["context"]["includeDeclaration"]
+                                    .as_bool()
+                                    .unwrap_or(false),
+                            )
+                        } else {
+                            project.definitions(&path, line, column)
+                        }
                     })
                     .unwrap_or_default();
                 json!(targets)

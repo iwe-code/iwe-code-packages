@@ -1,0 +1,5 @@
+:root {
+  --brand: #3366ff;
+  --ui-primary: var(--brand);
+}
+[data-theme="dark"] { --brand: #99bbff; }

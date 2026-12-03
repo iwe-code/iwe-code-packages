@@ -1,0 +1,9 @@
+{
+  "name": "qiwe-astro-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "astro": "5.18.2",
+    "typescript": "5.8.3"
+  }
+}

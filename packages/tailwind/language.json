@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "tailwind",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "html": "html",
+        "tsx": "typescriptreact",
+        "jsx": "javascriptreact",
+        "vue": "vue",
+        "svelte": "svelte",
+        "css": "css",
+        "astro": "astro"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "tailwindcss"
+      ],
+      "priority": 35,
+      "server": {
+        "program": "tailwindcss-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "@tailwindcss/language-server",
+        "npmVersion": ">=0.16.0, <0.17.0",
+        "requiresNodeModules": [
+          "tailwindcss"
+        ]
+      }
+    }
+  ]
+}

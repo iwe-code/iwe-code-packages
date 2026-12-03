@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "less",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "less": "less"
+      },
+      "server": {
+        "program": "vscode-css-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "vscode-langservers-extracted",
+        "npmVersion": ">=4.10.0, <5.0.0",
+        "initializationOptions": {
+          "provideFormatter": true
+        }
+      }
+    },
+    {
+      "languages": {
+        "less": "less"
+      },
+      "methods": [
+        "textDocument/definition"
+      ],
+      "priority": -10,
+      "server": {
+        "args": [
+          "less"
+        ]
+      }
+    }
+  ]
+}

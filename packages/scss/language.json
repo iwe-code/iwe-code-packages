@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "scss",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "scss": "scss"
+      },
+      "server": {
+        "program": "some-sass-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "some-sass-language-server",
+        "npmVersion": ">=2.3.9, <3.0.0",
+        "settings": {
+          "somesass": {},
+          "editor": {}
+        }
+      }
+    },
+    {
+      "languages": {
+        "scss": "scss"
+      },
+      "methods": [
+        "textDocument/references",
+        "textDocument/formatting"
+      ],
+      "priority": -10,
+      "server": {
+        "program": "vscode-css-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "vscode-langservers-extracted",
+        "npmVersion": ">=4.10.0, <5.0.0",
+        "initializationOptions": {
+          "provideFormatter": true
+        }
+      }
+    }
+  ]
+}

@@ -51,7 +51,18 @@ def check(group, editor, projects, adapter):
             tests.extend(
                 [
                     "definition_shortcut_opens_component_from_vue_template",
+                    "mobile_style_rename_and_unsaved_theme_definition",
+                    "css_module_rename_preview_updates_both_files_and_undoes_the_group",
+                    "css_tab_enter_and_autosave_work_with_the_pack_disabled_before_requesting_format",
+                    "sass_and_stylus_report_syntax_errors_clear_them_and_format_drafts",
                     "typescript_pack_uses_unsaved_siblings_for_diagnostics_and_references",
+                    "typescript_follows_declaration_maps_when_the_package_ships_the_source",
+                    "typescript_actions_keep_edits_and_targets_in_the_owning_project",
+                    "tailwind_versions_and_css_completions_share_only_the_active_project",
+                    "react_prop_rename_edits_typed_and_javascript_callers_without_touching_unrelated_fields",
+                    "stylelint_file_fixes_use_the_nearest_configuration_and_undo_in_one_step",
+                    "eslint_file_fixes_use_the_nearest_configuration_and_keep_unfixable_problems",
+                    "missing_server_and_restarted_service_use_the_same_unsaved_snapshot",
                 ]
             )
         env = os.environ.copy()
@@ -59,13 +70,25 @@ def check(group, editor, projects, adapter):
             env[f"{prefix}_LANGUAGE_PACK_FIXTURES"] = str(projects.resolve(strict=True))
             env[f"{prefix}_LANGUAGE_PACK_SOURCES"] = str(sources)
             env[f"{prefix}_LANGUAGE_ADAPTER"] = str(adapter.resolve(strict=True))
+        target = editor_binary(editor)
+        available = subprocess.check_output(
+            ["cargo", "test", "--locked", "--bin", target, "--", "--ignored", "--list"],
+            cwd=editor, env=env, text=True,
+        )
+        listed = {
+            line.removesuffix(": test").rsplit("::", 1)[-1]
+            for line in available.splitlines() if line.endswith(": test")
+        }
+        missing = sorted(set(tests) - listed)
+        if missing:
+            raise ValueError(f"The selected editor checkout lacks these scenario tests: {', '.join(missing)}")
         subprocess.run(
             [
                 "cargo",
                 "test",
                 "--locked",
                 "--bin",
-                editor_binary(editor),
+                target,
                 "--",
                 "--ignored",
                 "--nocapture",

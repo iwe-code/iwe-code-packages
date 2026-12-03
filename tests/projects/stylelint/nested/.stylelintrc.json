@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "color-hex-length": "long",
+    "plugin/no-unsupported-browser-features": [
+      true,
+      { "browsers": ["Chrome 125"], "severity": "warning" }
+    ]
+  },
+  "plugins": ["stylelint-no-unsupported-browser-features"]
+}

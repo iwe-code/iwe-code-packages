@@ -1,0 +1,34 @@
+{
+  "id": "nuxt",
+  "kind": "language",
+  "name": {
+    "en": "Nuxt",
+    "ru": "Nuxt",
+    "es": "Nuxt"
+  },
+  "description": {
+    "en": "Open auto-imported Vue components, composables, and pages from Nuxt links.",
+    "ru": "Переходите из NuxtLink к страницам Nuxt и открывайте автоматически импортированные компоненты и функции.",
+    "es": "Abre componentes y funciones autoimportados y páginas enlazadas mediante NuxtLink."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.8",
+  "dependencies": {
+    "vue": "0.1.0"
+  },
+  "detect": {
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "nuxt"
+    ],
+    "extensions": [
+      "vue",
+      "ts",
+      "js"
+    ]
+  }
+}

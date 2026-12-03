@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2022",
+    "paths": {
+      "@shared/*": [
+        "./typed/*"
+      ],
+      "@collision/*": [
+        "./typed/*"
+      ]
+    }
+  },
+  "include": [
+    "entry.ts",
+    "typed/**/*"
+  ]
+}

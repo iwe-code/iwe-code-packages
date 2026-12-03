@@ -1,0 +1,34 @@
+{
+  "id": "css-modules",
+  "kind": "language",
+  "name": {
+    "en": "CSS Modules",
+    "ru": "CSS Modules",
+    "es": "CSS Modules"
+  },
+  "description": {
+    "en": "Navigate between CSS Modules and typed component styles.",
+    "ru": "Переходите между CSS Modules и стилями компонентов.",
+    "es": "Navega entre CSS Modules y los estilos de los componentes."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {
+    "typescript": "0.1.0"
+  },
+  "detect": {
+    "extensions": [
+      "module.css",
+      "tsx",
+      "jsx"
+    ],
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "@css-modules-kit/ts-plugin"
+    ]
+  }
+}

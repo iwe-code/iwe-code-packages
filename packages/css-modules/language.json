@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "css-modules",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "ts": "typescript",
+        "tsx": "typescriptreact",
+        "jsx": "javascriptreact",
+        "js": "javascript",
+        "module.css": "css"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "@css-modules-kit/ts-plugin"
+      ],
+      "priority": 35,
+      "methods": [
+        "textDocument/definition",
+        "textDocument/completion",
+        "textDocument/references",
+        "textDocument/rename",
+        "textDocument/hover"
+      ],
+      "server": {
+        "program": "typescript-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "typescript-language-server",
+        "npmVersion": ">=6.1.0, <7.0.0",
+        "requiresNodeModules": [
+          "typescript",
+          "@css-modules-kit/ts-plugin"
+        ],
+        "initializationOptions": {
+          "tsserver": {
+            "path": "${typescriptSdk}/tsserver.js"
+          },
+          "plugins": [
+            {
+              "name": "@css-modules-kit/ts-plugin",
+              "location": "${root}/node_modules",
+              "languages": [
+                "css"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

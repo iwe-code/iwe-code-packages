@@ -52,7 +52,13 @@ def stage(directory, name):
 
 class PublishTests(unittest.TestCase):
     def test_batch_excludes_theme(self):
-        self.assertEqual(len(package_selection("all-signed")), 12)
+        packages = Path(__file__).resolve().parents[1] / "packages"
+        signed = set(package_selection("all-signed"))
+        expected = {path.parent.name for path in packages.glob("*/language.json")}
+        expected.add("iwe-counter")
+        self.assertEqual(signed, expected)
+        for package in ("css", "scss", "less", "astro", "react-native", "react-native-unistyles", "styled-components", "emotion"):
+            self.assertIn(package, signed)
         self.assertIn("iwe-counter", package_selection("all-signed"))
         self.assertNotIn("iwe-tide", package_selection("all-signed"))
         self.assertEqual(package_selection("vue"), ["vue"])

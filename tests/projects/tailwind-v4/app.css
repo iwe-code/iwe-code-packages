@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@theme {
+  --color-brand: #3366ff;
+  --color-fern: #15803d;
+}
+.badge { @apply bg-fern; }

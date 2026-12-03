@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "postcss",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "pcss": "css",
+        "postcss": "css"
+      },
+      "rootFiles": [
+        "postcss.config.js",
+        "postcss.config.cjs",
+        "postcss.config.mjs",
+        "postcss.config.ts",
+        ".postcssrc",
+        ".postcssrc.json",
+        ".postcssrc.js",
+        ".postcssrc.cjs",
+        "package.json",
+        ".git"
+      ],
+      "server": {
+        "program": "vscode-css-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "vscode-langservers-extracted",
+        "npmVersion": ">=4.10.0, <5.0.0",
+        "initializationOptions": {
+          "provideFormatter": true,
+          "qiweCssCustomData": {
+            "postcss-mixins": {
+              "atDirectives": [
+                {
+                  "name": "@define-mixin",
+                  "description": "Declares a reusable PostCSS mixin."
+                },
+                {
+                  "name": "@mixin",
+                  "description": "Inserts the declarations from a PostCSS mixin."
+                }
+              ]
+            }
+          }
+        }
+      },
+      "priority": 15
+    },
+    {
+      "languages": {
+        "css": "css"
+      },
+      "rootFiles": [
+        "postcss.config.js",
+        "postcss.config.cjs",
+        "postcss.config.mjs",
+        "postcss.config.ts",
+        ".postcssrc",
+        ".postcssrc.json",
+        ".postcssrc.js",
+        ".postcssrc.cjs"
+      ],
+      "server": {
+        "program": "vscode-css-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "vscode-langservers-extracted",
+        "npmVersion": ">=4.10.0, <5.0.0",
+        "initializationOptions": {
+          "provideFormatter": true,
+          "qiweCssCustomData": {
+            "postcss-mixins": {
+              "atDirectives": [
+                {
+                  "name": "@define-mixin",
+                  "description": "Declares a reusable PostCSS mixin."
+                },
+                {
+                  "name": "@mixin",
+                  "description": "Inserts the declarations from a PostCSS mixin."
+                }
+              ]
+            }
+          }
+        }
+      },
+      "priority": 15
+    }
+  ]
+}

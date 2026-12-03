@@ -1,0 +1,34 @@
+{
+  "id": "stylelint",
+  "kind": "language",
+  "name": {
+    "en": "Stylelint",
+    "ru": "Stylelint",
+    "es": "Stylelint"
+  },
+  "description": {
+    "en": "Check styles using the Stylelint rules from your project.",
+    "ru": "Проверяйте стили по правилам Stylelint из вашего проекта.",
+    "es": "Comprueba los estilos con las reglas de Stylelint de tu proyecto."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {},
+  "detect": {
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "stylelint"
+    ],
+    "extensions": [
+      "css",
+      "pcss",
+      "postcss",
+      "scss",
+      "less"
+    ]
+  }
+}

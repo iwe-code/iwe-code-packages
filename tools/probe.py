@@ -44,8 +44,10 @@ class Client:
         self.root = cwd
         self.messages = queue.Queue()
         threading.Thread(target=self.receive, daemon=True).start()
+        self.css_custom_data = None
         self.sequence = 0
         self.diagnostics = {}
+        self.versions = {}
 
     def receive(self):
         stream = self.process.stdout
@@ -92,6 +94,8 @@ class Client:
             self.diagnostics[file_path(params["uri"])] = params
         if "id" in msg:
             result = None
+            if msg["method"] == "fs/content" and msg["params"].get("uri") == "qiwe-css://profile/custom-data.json":
+                result = self.css_custom_data
             if msg["method"] == "workspace/configuration":
                 result = []
                 for item in msg["params"]["items"]:
@@ -143,72 +147,61 @@ def check_diagnostics(client, uri, doc, scenario, capabilities):
     changed = doc.replace(scenario["replace"], scenario["with"], 1)
     if changed == doc:
         raise ValueError("Invalid diagnostic fixture")
-    client.diagnostics.pop(file_path(uri), None)
-    edit = {"text": changed}
     synchronization = capabilities.get("textDocumentSync", 0)
     if isinstance(synchronization, dict):
         synchronization = synchronization.get("change")
-    if synchronization == 2:
-        edit["range"] = {
-            "start": {"line": 0, "character": 0},
-            "end": {
-                "line": doc.count("\n"),
-                "character": len(doc.split("\n")[-1].encode("utf-16-le")) // 2,
-            },
-        }
-    client.send(
-        {
+    changes = [(doc, changed, True)]
+    if scenario.get("recover"):
+        changes.append((changed, doc, False))
+    for previous, replacement, expect_error in changes:
+        path = file_path(uri)
+        client.diagnostics.pop(path, None)
+        version = client.versions.get(uri, 1) + 1
+        client.versions[uri] = version
+        edit = {"text": replacement}
+        if synchronization == 2:
+            edit["range"] = {
+                "start": {"line": 0, "character": 0},
+                "end": {
+                    "line": previous.count("\n"),
+                    "character": len(previous.split("\n")[-1].encode("utf-16-le")) // 2,
+                },
+            }
+        client.send({
             "method": METHOD + "didChange",
-            "params": {
-                "textDocument": {"uri": uri, "version": 2},
-                "contentChanges": [edit],
-            },
-        }
-    )
-    messages = []
-    reported_uri = uri
-    deadline = time.monotonic() + 22
-    while time.monotonic() < deadline:
-        if capabilities.get("diagnosticProvider"):
-            result = client.request(
-                METHOD + "diagnostic", {"textDocument": {"uri": uri}}
-            )
-            reports = (result or {}).get("items", [])
+            "params": {"textDocument": {"uri": uri, "version": version}, "contentChanges": [edit]},
+        })
+        deadline = time.monotonic() + 22
+        messages = []
+        while time.monotonic() < deadline:
+            if capabilities.get("diagnosticProvider"):
+                result = client.request(METHOD + "diagnostic", {"textDocument": {"uri": uri}})
+                reports = (result or {}).get("items", [])
+            else:
+                try:
+                    event = client.messages.get(timeout=0.5)
+                    if event is None:
+                        raise RuntimeError("Server exited")
+                    if "method" in event:
+                        client.notification(event)
+                except queue.Empty:
+                    pass
+                publication = client.diagnostics.get(path)
+                if publication is None or publication.get("version") not in (None, version):
+                    continue
+                reports = publication.get("diagnostics", [])
+            messages = [item.get("message", "") for item in reports]
+            if any(needle in message.lower() for message in messages) == expect_error:
+                print("PASS", scenario["project"], "unsaved diagnostic" if expect_error else "diagnostic cleared",
+                      scenario["message"], flush=True)
+                break
+            if capabilities.get("diagnosticProvider"):
+                time.sleep(0.2)
         else:
-            try:
-                event = client.messages.get(timeout=0.5)
-                if event is None:
-                    raise RuntimeError("Server exited")
-                if "method" in event:
-                    client.notification(event)
-            except queue.Empty:
-                pass
-            publication = client.diagnostics.get(file_path(uri), {})
-            reported_uri = publication.get("uri", uri)
-            reports = publication.get("diagnostics", [])
-        messages = [item.get("message", "") for item in reports]
-        if any(needle in msg.lower() for msg in messages):
-            if reported_uri != uri:
-                print("Diagnostic URI", scenario["project"], uri, "->", reported_uri)
-            print(
-                "PASS",
-                scenario["project"],
-                "unsaved diagnostic",
-                scenario["message"],
-                flush=True,
-            )
-            return True
-        if capabilities.get("diagnosticProvider"):
-            time.sleep(0.2)
-    print(
-        "FAIL",
-        scenario["project"],
-        "unsaved diagnostic",
-        scenario["message"],
-        messages[:6],
-        flush=True,
-    )
-    return False
+            print("FAIL", scenario["project"], "diagnostic" if expect_error else "diagnostic recovery",
+                  scenario["message"], messages[:6], flush=True)
+            return False
+    return True
 
 
 def server_command(server, adapter):
@@ -234,19 +227,32 @@ def server_command(server, adapter):
     return [program, *server["args"]]
 
 
-def check(project, scenarios, args, log):
+def check(project, provider, scenarios, args, log, bundled=False, program=None):
     base = (args.projects / project).resolve()
-    descriptor = (
-        ROOT
-        / "packages"
-        / ("typescript" if project == "react" else project)
-        / "language.json"
-    )
-    route = substitute(json.loads(descriptor.read_text())["routes"][0], base)
+    descriptor = ROOT / "packages" / provider / "language.json"
+    routes = json.loads(descriptor.read_text())["routes"]
+    selected = next(r for r in routes if not r["server"].get("program")) if bundled else routes[0]
+    if program:
+        selected = next(r for r in routes if r["server"].get("program") == program)
+    route = substitute(selected, base)
     server = route["server"]
-    client = Client(
-        server_command(server, args.adapter), base, server.get("settings", {}), log
-    )
+    settings = dict(server.get("settings", {}))
+    if server.get("program") == "vscode-css-language-server":
+        for section in ("css", "scss", "less"):
+            settings.setdefault(section, {})
+    client = Client(server_command(server, args.adapter), base, settings, log)
+    initialization = dict(server.get("initializationOptions", {}))
+    extensions = initialization.pop("qiweCssCustomData", {})
+    if extensions and (base / "package.json").is_file():
+        manifest = json.loads((base / "package.json").read_text(encoding="utf8"))
+        directives = [
+            directive for package, data in extensions.items()
+            if any(package in manifest.get(section, {}) for section in
+                   ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"))
+            for directive in data.get("atDirectives", [])
+        ]
+        if directives:
+            client.css_custom_data = json.dumps({"version": 1.1, "atDirectives": directives})
     opened = set()
     ok = True
     try:
@@ -263,12 +269,15 @@ def check(project, scenarios, args, log):
                         "completion": {"completionItem": {"snippetSupport": False}},
                         "definition": {"linkSupport": True},
                         "publishDiagnostics": {"versionSupport": True},
+                        "diagnostic": {"relatedDocumentSupport": False},
                     },
                 },
-                "initializationOptions": server.get("initializationOptions", {}),
+                "initializationOptions": initialization,
             },
         )
         client.send({"method": "initialized", "params": {}})
+        if getattr(client, "css_custom_data", None):
+            client.send({"method": "css/customDataChanged", "params": [["qiwe-css://profile/custom-data.json"]]})
         capabilities = initialized.get("capabilities", {})
         for scenario in scenarios:
             source = base / scenario["file"]
@@ -276,7 +285,12 @@ def check(project, scenarios, args, log):
             doc = source.read_text()
             if uri not in opened:
                 opened.add(uri)
-                language = route["languages"][source.suffix[1:]]
+                language = next(
+                        language for suffix, language in sorted(
+                            route["languages"].items(), key=lambda item: -len(item[0])
+                        )
+                        if source.name.lower().endswith("." + suffix)
+                    )
                 client.send(
                     {
                         "method": METHOD + "didOpen",
@@ -301,14 +315,27 @@ def check(project, scenarios, args, log):
                 "character": len(before.split("\n")[-1].encode("utf-16-le")) // 2,
             }
             method = scenario["method"]
-            expected = scenario.get("target") or scenario.get("label")
+            expected = scenario.get("target") or scenario.get("label") or scenario.get("documentation")
             got = []
             for _ in range(6):
                 params = {"textDocument": {"uri": uri}, "position": position}
                 if method == "references":
                     params["context"] = {"includeDeclaration": False}
                 result = client.request(METHOD + method, params)
-                if method == "completion":
+                if scenario.get("documentLink") and not result:
+                    links = client.request(METHOD + "documentLink", {"textDocument": {"uri": uri}})
+                    caret = (position["line"], position["character"])
+                    result = [
+                        {"uri": link["target"]} for link in links or []
+                        if (link["range"]["start"]["line"], link["range"]["start"]["character"]) <= caret
+                        < (link["range"]["end"]["line"], link["range"]["end"]["character"])
+                        and link.get("target", "").startswith("file:")
+                    ]
+                if method == "hover":
+                    contents = (result or {}).get("contents", [])
+                    blocks = contents if isinstance(contents, list) else [contents]
+                    got = [block if isinstance(block, str) else block.get("value", "") for block in blocks]
+                elif method == "completion":
                     items = (
                         (result or [])
                         if isinstance(result, list)
@@ -326,6 +353,8 @@ def check(project, scenarios, args, log):
                     paths = [
                         Path(file_path(i.get("uri") or i.get("targetUri"))).resolve()
                         for i in items
+                        if "targetLine" not in scenario
+                        or (i.get("targetSelectionRange") or i.get("range") or {}).get("start", {}).get("line") == scenario["targetLine"]
                     ]
                     got = [
                         p.relative_to(base).as_posix()
@@ -333,8 +362,11 @@ def check(project, scenarios, args, log):
                         else p.as_posix()
                         for p in paths
                     ]
+                expected_path = (base / expected).resolve() if method != "completion" and "*" not in expected else None
                 if any(
                     value == expected
+                    or (method == "hover" and expected in value)
+                    or (expected_path is not None and (base / value).resolve() == expected_path)
                     or ("*" in expected and fnmatch.fnmatch(value, expected))
                     for value in got
                 ):
@@ -370,22 +402,35 @@ if __name__ == "__main__":
         type=Path,
         default=(ROOT / "target/release/iwe-framework-navigation"),
     )
+    parser.add_argument("--native-only", action="store_true", help="Run only bundled Rust adapter scenarios")
     parser.add_argument("only", nargs="*")
     args = parser.parse_args()
+    args.adapter = args.adapter.resolve()
     scenarios = json.loads((ROOT / "tests/scenarios.json").read_text()) + json.loads(
         (ROOT / "tests/analysis.json").read_text()
     )
     failed = []
     for project in args.only or list(dict.fromkeys(s["project"] for s in scenarios)):
         try:
-            with tempfile.TemporaryFile() as log:
-                if check(
-                    project,
-                    [s for s in scenarios if s["project"] == project],
-                    args,
-                    log,
-                ):
-                    continue
+            groups = {}
+            for case in scenarios:
+                if case["project"] == project:
+                    if case.get("editorOnly"):
+                        print("EDITOR", project, case["method"], case.get("marker", ""), flush=True)
+                        continue
+                    provider = case.get("provider", "typescript" if project == "react" else project)
+                    bundled = case.get("bundledAdapter", False)
+                    if args.native_only and not bundled:
+                        descriptor = ROOT / "packages" / provider / "language.json"
+                        if json.loads(descriptor.read_text())["routes"][0]["server"].get("program"):
+                            continue
+                    groups.setdefault((provider, bundled, case.get("serverProgram")), []).append(case)
+            results = []
+            for (provider, bundled, program), cases in groups.items():
+                with tempfile.TemporaryFile() as log:
+                    results.append(check(project, provider, cases, args, log, bundled, program))
+            if groups and all(results):
+                continue
         except (KeyError, OSError, ValueError, RuntimeError, queue.Empty) as exc:
             print(project, type(exc).__name__, str(exc), file=sys.stderr, flush=True)
         failed.append(project)

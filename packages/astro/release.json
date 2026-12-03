@@ -1,0 +1,32 @@
+{
+  "id": "astro",
+  "kind": "language",
+  "name": {
+    "en": "Astro",
+    "ru": "Astro",
+    "es": "Astro"
+  },
+  "description": {
+    "en": "Complete and navigate Astro components, templates and styles.",
+    "ru": "Дополняйте код и переходите к объявлениям в компонентах, шаблонах и стилях Astro.",
+    "es": "Completa código y navega por componentes, plantillas y estilos de Astro."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.8",
+  "dependencies": {
+    "typescript": "0.1.0"
+  },
+  "detect": {
+    "rootFiles": [
+      "package.json"
+    ],
+    "requiresPackages": [
+      "astro"
+    ],
+    "extensions": [
+      "astro"
+    ]
+  }
+}

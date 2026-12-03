@@ -12,10 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def prepare(target, modules, composer):
     shutil.copytree(ROOT / "tests/projects", target)
-    for name in ("vue", "svelte", "angular", "typescript", "react", "next"):
+    for name in ("css-modules", "postcss", "stylelint", "eslint", "astro", "vue", "nuxt", "svelte", "sveltekit", "angular", "typescript", "react", "next", "react-native", "react-native-unistyles", "expo", "emotion", "styled-components"):
         (target / name / "node_modules").symlink_to(
             modules.resolve(), target_is_directory=True
         )
+    for project, package in (("tailwind-v3", "tailwindcss-v3"), ("tailwind-v4", "tailwindcss")):
+        local = target / project / "node_modules"
+        local.mkdir()
+        (local / "tailwindcss").symlink_to(modules.resolve() / package, target_is_directory=True)
     env = target / "python/.venv"
     subprocess.run(
         [sys.executable, "-m", "venv", "--without-pip", str(env)], check=True

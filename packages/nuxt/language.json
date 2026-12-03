@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "nuxt",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "vue": "vue",
+        "ts": "typescript",
+        "js": "javascript"
+      },
+      "rootFiles": [
+        "package.json"
+      ],
+      "requiresPackages": [
+        "nuxt"
+      ],
+      "methods": [
+        "textDocument/definition"
+      ],
+      "priority": 50,
+      "server": {
+        "args": [
+          "nuxt"
+        ]
+      }
+    }
+  ]
+}

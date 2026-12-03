@@ -1,0 +1,6 @@
+@use "tokens" as theme
+
+.button
+  color: theme.$brand
+  &:focus-visible
+    @include theme.focus-ring

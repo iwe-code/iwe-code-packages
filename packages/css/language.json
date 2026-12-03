@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "css",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "css": "css"
+      },
+      "server": {
+        "program": "vscode-css-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "npmPackage": "vscode-langservers-extracted",
+        "npmVersion": ">=4.10.0, <5.0.0",
+        "initializationOptions": {
+          "provideFormatter": true
+        }
+      }
+    },
+    {
+      "languages": {
+        "css": "css",
+        "pcss": "css",
+        "postcss": "css",
+        "html": "html",
+        "htm": "html",
+        "tsx": "typescriptreact",
+        "jsx": "javascriptreact",
+        "vue": "vue",
+        "svelte": "svelte"
+      },
+      "priority": 45,
+      "methods": [
+        "textDocument/definition",
+        "textDocument/references"
+      ],
+      "server": {
+        "args": [
+          "styles"
+        ]
+      }
+    }
+  ]
+}

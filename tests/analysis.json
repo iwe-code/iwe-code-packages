@@ -1,5 +1,52 @@
 [
   {
+    "project": "css",
+    "provider": "css",
+    "file": "src/containers.css",
+    "method": "definition",
+    "marker": "var(--card-gap)",
+    "offset": 8,
+    "target": "src/containers.css",
+    "targetLine": 2
+  },
+  {
+    "project": "css",
+    "provider": "css",
+    "file": "src/containers.css",
+    "method": "completion",
+    "marker": "display: grid",
+    "offset": 9,
+    "label": "grid"
+  },
+  {
+    "project": "css",
+    "provider": "css",
+    "file": "src/containers.css",
+    "method": "diagnostic",
+    "replace": "display: grid",
+    "with": "display grid",
+    "message": "colon expected",
+    "recover": true
+  },
+  {
+    "project": "css",
+    "provider": "css",
+    "file": "src/inspection.css",
+    "method": "hover",
+    "marker": "#panel .sample",
+    "offset": 2,
+    "documentation": "(1, 1, 0)"
+  },
+  {
+    "project": "css",
+    "provider": "css",
+    "file": "src/inspection.css",
+    "method": "hover",
+    "marker": "margin: 1px 2px",
+    "offset": 2,
+    "documentation": "Shorthand"
+  },
+  {
     "project": "typescript",
     "file": "src/profile.ts",
     "method": "references",
@@ -85,7 +132,8 @@
     "method": "diagnostic",
     "replace": "displayName=\"Ada\"",
     "with": ":displayName=\"42\"",
-    "message": "string"
+    "message": "string",
+    "recover": true
   },
   {
     "project": "svelte",
@@ -93,7 +141,8 @@
     "method": "diagnostic",
     "replace": "displayName=\"Ada\"",
     "with": "displayName={42}",
-    "message": "string"
+    "message": "string",
+    "recover": true
   },
   {
     "project": "angular",
@@ -101,7 +150,8 @@
     "method": "diagnostic",
     "replace": "=\"title\"",
     "with": "=\"unknownMember\"",
-    "message": "unknownMember"
+    "message": "unknownMember",
+    "recover": true
   },
   {
     "project": "python",
@@ -126,5 +176,713 @@
     "replace": "new UserCard()",
     "with": "new UndefinedIweClass()",
     "message": "UndefinedIweClass"
+  },
+  {
+    "project": "next",
+    "provider": "typescript",
+    "file": "components/Resources.tsx",
+    "method": "definition",
+    "marker": "from '@/types/catalog'",
+    "offset": 9,
+    "target": "types/catalog.ts"
+  },
+  {
+    "project": "next",
+    "provider": "typescript",
+    "file": "components/Resources.tsx",
+    "method": "definition",
+    "marker": "from 'next/link'",
+    "offset": 9,
+    "target": "node_modules/next/link.d.ts"
+  },
+  {
+    "project": "next",
+    "provider": "typescript",
+    "file": "components/Resources.tsx",
+    "method": "definition",
+    "marker": "from 'next/image'",
+    "offset": 9,
+    "target": "node_modules/next/image.d.ts"
+  },
+  {
+    "project": "next",
+    "provider": "typescript",
+    "file": "components/Resources.tsx",
+    "method": "definition",
+    "marker": "from 'next/script'",
+    "offset": 9,
+    "target": "node_modules/next/script.d.ts"
+  },
+  {
+    "project": "next",
+    "provider": "typescript",
+    "file": "components/Resources.tsx",
+    "method": "definition",
+    "marker": "<Script src",
+    "offset": 2,
+    "target": "node_modules/next/dist/client/script.d.ts"
+  },
+  {
+    "project": "postcss",
+    "file": "screen.pcss",
+    "method": "diagnostic",
+    "replace": "@define-mixin",
+    "with": "@misspelled-directive",
+    "message": "Unknown at rule",
+    "recover": true
+  },
+  {
+    "project": "react-native",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "styles.title",
+    "offset": 9,
+    "target": "styles.ts"
+  },
+  {
+    "project": "react-native",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "styles.container",
+    "offset": 9,
+    "target": "styles.ts"
+  },
+  {
+    "project": "react-native",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "completion",
+    "marker": "paddingHorizontal:",
+    "offset": 3,
+    "label": "paddingHorizontal?"
+  },
+  {
+    "project": "react-native",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "completion",
+    "marker": "fontVariant:",
+    "offset": 3,
+    "label": "fontVariant?"
+  },
+  {
+    "project": "react-native",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "completion",
+    "marker": "resizeMode:",
+    "offset": 3,
+    "label": "resizeMode?"
+  },
+  {
+    "project": "react-native",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "diagnostic",
+    "replace": "paddingHorizontal:",
+    "with": "float:",
+    "message": "float",
+    "recover": true
+  },
+  {
+    "project": "react-native-unistyles",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "styles.card",
+    "offset": 9,
+    "target": "styles.ts"
+  },
+  {
+    "project": "react-native-unistyles",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "definition",
+    "marker": "theme.colors.primary",
+    "offset": 14,
+    "target": "theme.ts"
+  },
+  {
+    "project": "react-native-unistyles",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "'small'",
+    "offset": 1,
+    "label": "small"
+  },
+  {
+    "project": "react-native-unistyles",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "completion",
+    "marker": "rt.insets.top",
+    "offset": 4,
+    "label": "insets"
+  },
+  {
+    "project": "react-native-unistyles",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "completion",
+    "marker": "padding: { xs:",
+    "offset": 11,
+    "label": "lg?"
+  },
+  {
+    "project": "react-native-unistyles",
+    "provider": "typescript",
+    "file": "styles.ts",
+    "method": "diagnostic",
+    "replace": "theme.colors.primary",
+    "with": "theme.colors.missingToken",
+    "message": "missingToken",
+    "recover": true
+  },
+  {
+    "project": "expo",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "styles.heading",
+    "offset": 10,
+    "target": "styles.ts"
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "props.theme.colors.accent",
+    "offset": 22,
+    "target": "theme.ts"
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "Mobile.tsx",
+    "method": "definition",
+    "marker": "props.theme.colors.surface",
+    "offset": 23,
+    "target": "theme.ts"
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "props.theme.colors.accent",
+    "offset": 19,
+    "label": "accent"
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "background-color: white;",
+    "offset": 4,
+    "label": "background-color",
+    "editorOnly": true
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "Mobile.tsx",
+    "method": "completion",
+    "marker": "padding-top: 12",
+    "offset": 4,
+    "label": "padding-top",
+    "editorOnly": true
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "font-weight: 500",
+    "offset": 3,
+    "label": "font-weight",
+    "editorOnly": true
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "padding: 8px",
+    "offset": 3,
+    "label": "padding",
+    "editorOnly": true
+  },
+  {
+    "project": "styled-components",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "diagnostic",
+    "replace": "props.theme.colors.accent",
+    "with": "props.theme.colors.missingToken",
+    "message": "missingToken",
+    "recover": true
+  },
+  {
+    "project": "emotion",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "theme.colors.primary",
+    "offset": 15,
+    "target": "theme.ts"
+  },
+  {
+    "project": "emotion",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "props.theme.colors.surface",
+    "offset": 23,
+    "target": "theme.ts"
+  },
+  {
+    "project": "emotion",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "border-color: navy",
+    "offset": 4,
+    "label": "border-color",
+    "editorOnly": true
+  },
+  {
+    "project": "emotion",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "outline-offset: 3px",
+    "offset": 4,
+    "label": "outline-offset",
+    "editorOnly": true
+  },
+  {
+    "project": "emotion",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "diagnostic",
+    "replace": "props.theme.colors.surface",
+    "with": "props.theme.colors.missingToken",
+    "message": "missingToken",
+    "recover": true
+  },
+  {
+    "project": "next",
+    "provider": "typescript",
+    "file": "components/Resources.tsx",
+    "method": "diagnostic",
+    "replace": "strategy=\"afterInteractive\"",
+    "with": "strategy=\"duringBuild\"",
+    "message": "duringBuild",
+    "recover": true
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "hover",
+    "marker": "bg-brand",
+    "offset": 4,
+    "documentation": "background-color:"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "hover",
+    "marker": "bg-brand",
+    "offset": 4,
+    "documentation": "background-color:"
+  },
+  {
+    "project": "unistyles-v2",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "definition",
+    "marker": "styles.title",
+    "offset": 8,
+    "target": "styles.ts"
+  },
+  {
+    "project": "unistyles-v2",
+    "provider": "typescript",
+    "file": "App.tsx",
+    "method": "completion",
+    "marker": "styles.title",
+    "offset": 7,
+    "label": "title"
+  },
+  {
+    "project": "styled-components",
+    "editorOnly": true,
+    "file": "App.tsx",
+    "method": "hover",
+    "marker": "background-color: white;",
+    "offset": 4,
+    "documentation": "background"
+  },
+  {
+    "project": "emotion",
+    "editorOnly": true,
+    "file": "App.tsx",
+    "method": "hover",
+    "marker": "outline-offset: 3px",
+    "offset": 4,
+    "documentation": "outline"
+  },
+  {
+    "project": "astro",
+    "file": "index.astro",
+    "method": "diagnostic",
+    "replace": "displayName={person}",
+    "with": "displayName={42}",
+    "message": "string",
+    "recover": true
+  },
+  {
+    "project": "vue",
+    "file": "src/App.vue",
+    "method": "diagnostic",
+    "replace": "@select=\"handleSelect\"",
+    "with": "@select=\"(n: number) => n\"",
+    "message": "string",
+    "recover": true
+  },
+  {
+    "project": "stylelint",
+    "file": "theme.css",
+    "method": "diagnostic",
+    "replace": "#abc",
+    "with": "#aabbcc",
+    "message": "color-hex-length",
+    "recover": true
+  },
+  {
+    "project": "stylelint",
+    "file": "nested/theme.css",
+    "method": "diagnostic",
+    "replace": "#aabbcc",
+    "with": "#abc",
+    "message": "color-hex-length",
+    "recover": true
+  },
+  {
+    "project": "scss",
+    "file": "card.scss",
+    "method": "references",
+    "marker": "$brand:",
+    "offset": 2,
+    "target": "card.scss",
+    "serverProgram": "vscode-css-language-server"
+  },
+  {
+    "project": "less",
+    "file": "card.less",
+    "method": "references",
+    "marker": "@brand:",
+    "offset": 2,
+    "target": "card.less"
+  },
+  {
+    "project": "angular",
+    "file": "src/app.html",
+    "method": "diagnostic",
+    "replace": "[rank]=\"1\"",
+    "with": "[rank]=\"title\"",
+    "message": "number",
+    "recover": true
+  },
+  {
+    "project": "stylelint",
+    "file": "layout.css",
+    "method": "diagnostic",
+    "replace": "display: block",
+    "with": "display: grid",
+    "message": "css-grid",
+    "recover": true
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "hover",
+    "marker": "md:hover:bg-orchid/50",
+    "offset": 12,
+    "documentation": "background-color:"
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "hover",
+    "marker": "w-[19px]",
+    "offset": 4,
+    "documentation": "19px"
+  },
+  {
+    "project": "tailwind-v3",
+    "provider": "tailwind",
+    "file": "app.css",
+    "method": "completion",
+    "marker": "@apply bg-orchid",
+    "offset": 10,
+    "label": "bg-orchid"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "hover",
+    "marker": "md:hover:bg-fern/50",
+    "offset": 12,
+    "documentation": "background-color:"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "index.html",
+    "method": "hover",
+    "marker": "w-[19px]",
+    "offset": 4,
+    "documentation": "19px"
+  },
+  {
+    "project": "tailwind-v4",
+    "provider": "tailwind",
+    "file": "app.css",
+    "method": "completion",
+    "marker": "@apply bg-fern",
+    "offset": 10,
+    "label": "bg-fern"
+  },
+  {
+    "project": "style-navigation",
+    "file": "StyleContexts.html",
+    "method": "completion",
+    "marker": "inl\"",
+    "offset": 3,
+    "editorOnly": true,
+    "label": "inline-block"
+  },
+  {
+    "project": "style-navigation",
+    "file": "StyleContexts.html",
+    "method": "completion",
+    "marker": "fle;",
+    "offset": 3,
+    "editorOnly": true,
+    "label": "flex"
+  },
+  {
+    "project": "style-navigation",
+    "file": "StyleContexts.html",
+    "method": "hover",
+    "marker": "display: fle",
+    "offset": 2,
+    "editorOnly": true,
+    "documentation": "determines the type of box"
+  },
+  {
+    "project": "vue",
+    "file": "src/StyleContexts.vue",
+    "method": "completion",
+    "marker": "inl\"",
+    "offset": 3,
+    "label": "inline-block"
+  },
+  {
+    "project": "vue",
+    "file": "src/StyleContexts.vue",
+    "method": "completion",
+    "marker": "fle;",
+    "offset": 3,
+    "label": "flex"
+  },
+  {
+    "project": "vue",
+    "file": "src/StyleContexts.vue",
+    "method": "hover",
+    "marker": "display: fle",
+    "offset": 2,
+    "documentation": "determines the type of box"
+  },
+  {
+    "project": "vue",
+    "file": "src/StyleContexts.vue",
+    "method": "definition",
+    "marker": "color: $brand",
+    "offset": 9,
+    "target": "src/StyleContexts.vue",
+    "targetLine": 2
+  },
+  {
+    "project": "vue",
+    "file": "src/StyleContexts.vue",
+    "method": "definition",
+    "marker": "$style.moduleCard",
+    "offset": 10,
+    "target": "src/StyleContexts.vue",
+    "targetLine": 5
+  },
+  {
+    "project": "svelte",
+    "file": "src/StyleContexts.svelte",
+    "method": "completion",
+    "marker": "inl\"",
+    "offset": 3,
+    "label": "inline-block"
+  },
+  {
+    "project": "svelte",
+    "file": "src/StyleContexts.svelte",
+    "method": "completion",
+    "marker": "fle;",
+    "offset": 3,
+    "label": "flex"
+  },
+  {
+    "project": "svelte",
+    "file": "src/StyleContexts.svelte",
+    "method": "hover",
+    "marker": "display: fle",
+    "offset": 2,
+    "documentation": "determines the type of box"
+  },
+  {
+    "project": "svelte",
+    "file": "src/StyleContexts.svelte",
+    "method": "definition",
+    "marker": "color: $brand",
+    "offset": 9,
+    "target": "src/StyleContexts.svelte",
+    "targetLine": 2,
+    "editorOnly": true
+  },
+  {
+    "project": "eslint",
+    "file": "app.js",
+    "method": "diagnostic",
+    "replace": "\"Ready\";",
+    "with": "\"Ready\"",
+    "message": "Missing semicolon",
+    "recover": true
+  },
+  {
+    "project": "eslint",
+    "file": "nested/app.js",
+    "method": "diagnostic",
+    "replace": "\"Nested\"",
+    "with": "\"Nested\";",
+    "message": "Extra semicolon",
+    "recover": true
+  },
+  {
+    "project": "sass",
+    "file": "app.sass",
+    "method": "completion",
+    "marker": "color",
+    "offset": 2,
+    "label": "color"
+  },
+  {
+    "project": "sass",
+    "file": "app.sass",
+    "method": "completion",
+    "marker": "brand",
+    "offset": 0,
+    "label": "$brand"
+  },
+  {
+    "project": "sass",
+    "file": "app.sass",
+    "method": "hover",
+    "marker": "color",
+    "offset": 2,
+    "documentation": "MDN Reference"
+  },
+  {
+    "project": "sass",
+    "file": "app.sass",
+    "method": "hover",
+    "marker": "focus-ring",
+    "offset": 3,
+    "documentation": "_tokens.sass"
+  },
+  {
+    "project": "sass",
+    "file": "app.sass",
+    "method": "references",
+    "marker": "brand",
+    "offset": 2,
+    "target": "_tokens.sass",
+    "targetLine": 3
+  },
+  {
+    "project": "stylus",
+    "file": "app.styl",
+    "method": "completion",
+    "marker": "color",
+    "offset": 2,
+    "label": "color"
+  },
+  {
+    "project": "stylus",
+    "file": "app.styl",
+    "method": "completion",
+    "marker": "brand",
+    "offset": 0,
+    "label": "brand"
+  },
+  {
+    "project": "stylus",
+    "file": "app.styl",
+    "method": "hover",
+    "marker": "color",
+    "offset": 2,
+    "documentation": "MDN Reference"
+  },
+  {
+    "project": "stylus",
+    "file": "app.styl",
+    "method": "hover",
+    "marker": "focusRing",
+    "offset": 3,
+    "documentation": "tokens.styl"
+  },
+  {
+    "project": "stylus",
+    "file": "app.styl",
+    "method": "references",
+    "marker": "brand",
+    "offset": 2,
+    "target": "tokens.styl",
+    "targetLine": 3
+  },
+  {
+    "project": "sass",
+    "file": "Check.sass",
+    "method": "diagnostic",
+    "replace": "color: blue",
+    "with": "color: (",
+    "message": ") expected",
+    "recover": true
+  },
+  {
+    "project": "stylus",
+    "file": "Check.styl",
+    "method": "diagnostic",
+    "replace": "color blue",
+    "with": "color (",
+    "message": "expected \")\"",
+    "recover": true
   }
 ]

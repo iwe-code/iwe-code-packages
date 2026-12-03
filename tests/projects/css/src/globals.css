@@ -1,0 +1,6 @@
+@import "./theme.css";
+*, *::before, *::after { box-sizing: border-box; }
+a:focus-visible {
+  outline: 3px solid var(--ui-primary, rebeccapurple);
+  background-image: url("./icons/focus.svg");
+}

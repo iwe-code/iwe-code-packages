@@ -1,0 +1,35 @@
+{
+  "id": "react-native-unistyles",
+  "kind": "language",
+  "name": {
+    "en": "React Native Unistyles",
+    "ru": "React Native Unistyles",
+    "es": "React Native Unistyles"
+  },
+  "description": {
+    "en": "Follow typed themes and style variants in mobile components.",
+    "ru": "Переходите к темам и вариантам стилей мобильных компонентов.",
+    "es": "Abre temas y variantes de estilos en componentes móviles."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.6.11",
+  "dependencies": {
+    "react-native": "0.1.0"
+  },
+  "detect": {
+    "requiresPackages": [
+      "react-native-unistyles"
+    ],
+    "rootFiles": [
+      "package.json"
+    ],
+    "extensions": [
+      "js",
+      "jsx",
+      "ts",
+      "tsx"
+    ]
+  }
+}

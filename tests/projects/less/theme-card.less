@@ -1,0 +1,12 @@
+@import (reference) "tokens";
+.card {
+  .focus-ring(@brand; 3px);
+  color: @brand;
+
+  &:focus-visible {
+    outline-color: @brand;
+  }
+}
+@media (min-width: 40rem) {
+  .card { color: @brand; }
+}
