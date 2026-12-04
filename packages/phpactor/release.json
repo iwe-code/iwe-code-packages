@@ -1,0 +1,30 @@
+{
+  "id": "phpactor",
+  "kind": "language",
+  "name": {
+    "en": "Phpactor",
+    "ru": "Phpactor",
+    "es": "Phpactor"
+  },
+  "description": {
+    "en": "Rename PHP members and find implementations with Phpactor.",
+    "ru": "Переименовывайте методы PHP и находите реализации через Phpactor.",
+    "es": "Cambia nombres de métodos PHP y encuentra implementaciones con Phpactor."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.7.0-rc.1",
+  "dependencies": {
+    "php": "0.1.1"
+  },
+  "detect": {
+    "rootFiles": [
+      "composer.json"
+    ],
+    "extensions": [
+      "php",
+      "phtml"
+    ]
+  }
+}

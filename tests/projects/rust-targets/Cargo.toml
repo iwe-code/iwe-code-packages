@@ -1,0 +1,9 @@
+[package]
+name = "qiwe-cargo-targets"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+bright = []
+
+[workspace]

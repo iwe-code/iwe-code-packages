@@ -1,0 +1,6 @@
+{
+  "name": "fixture/selected-tests",
+  "require-dev": {
+    "phpunit/phpunit": "12.5.47"
+  }
+}

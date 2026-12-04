@@ -1,0 +1,31 @@
+{
+  "id": "psalm",
+  "kind": "language",
+  "name": {
+    "en": "Psalm",
+    "ru": "Psalm",
+    "es": "Psalm"
+  },
+  "description": {
+    "en": "Check PHP drafts with the Psalm version installed in your project.",
+    "ru": "Проверяйте файлы PHP до сохранения с версией Psalm из вашего проекта.",
+    "es": "Comprueba los archivos PHP antes de guardarlos con la versión de Psalm de tu proyecto."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.7.0-rc.1",
+  "dependencies": {
+    "php": "0.1.1"
+  },
+  "detect": {
+    "rootFiles": [
+      "psalm.xml",
+      "psalm.xml.dist"
+    ],
+    "extensions": [
+      "php",
+      "phtml"
+    ]
+  }
+}

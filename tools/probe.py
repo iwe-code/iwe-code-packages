@@ -84,6 +84,8 @@ class Client:
                 self.notification(msg)
             elif msg.get("id") == self.sequence:
                 if "error" in msg:
+                    if msg["error"].get("code") == -32801:
+                        raise BlockingIOError(msg["error"].get("message"))
                     raise RuntimeError(msg["error"].get("message"))
                 return msg.get("result")
         raise TimeoutError(method)
@@ -324,7 +326,12 @@ def check(project, provider, scenarios, args, log, bundled=False, program=None):
                 params = {"textDocument": {"uri": uri}, "position": position}
                 if method == "references":
                     params["context"] = {"includeDeclaration": False}
-                result = client.request(METHOD + method, params)
+                try:
+                    result = client.request(METHOD + method, params)
+                except BlockingIOError:
+                    # Keep the session while rust-analyzer refreshes its workspace index.
+                    time.sleep(0.5)
+                    continue
                 if scenario.get("documentLink") and not result:
                     links = client.request(METHOD + "documentLink", {"textDocument": {"uri": uri}})
                     caret = (position["line"], position["character"])

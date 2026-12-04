@@ -21,6 +21,10 @@ on:
         description: QIWE Code revision to use for editor tests
         type: string
         default: v1.6.11
+      project_tools:
+        description: Verify signed project tools and launch configurations in the selected editor
+        type: boolean
+        default: false
       platform:
         description: Operating system to verify
         type: choice
@@ -65,6 +69,9 @@ jobs:
           node-version: "22"
           package-manager-cache: false
       - run: cargo build --workspace --locked --release
+      - name: Check the offline package graphs and local Go replacements
+        run: cargo test --locked -p iwe-framework-navigation project_model -- --include-ignored
+      - run: rustup component add rust-analyzer rust-src
       - run: go install golang.org/x/tools/gopls@v0.24.0
       - name: Install upstream language tools in the runner's temporary directory
         run: |
@@ -136,11 +143,24 @@ jobs:
           cache-on-failure: true
       - name: Verify definitions, completions, references and diagnostics
         if: ${{ !inputs.editor }}
-        run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" style-navigation stylelint eslint vite-aliases tailwind-v3 tailwind-v4 astro css sass stylus postcss css-modules scss less vue nuxt svelte sveltekit react react-native react-native-unistyles unistyles-v2 expo styled-components emotion typescript python go php django laravel next
+        run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" style-navigation stylelint eslint vite-aliases tailwind-v3 tailwind-v4 astro css sass stylus postcss css-modules scss less vue nuxt svelte sveltekit react react-native react-native-unistyles unistyles-v2 expo styled-components emotion typescript python rust go php psalm django laravel symfony next
       - name: Verify the QIWE Code client and platform shortcut
         if: inputs.editor
         shell: pwsh
         run: python tools/check_editor.py node22 --editor ../editor
+      - name: Install signed language packages and exercise project tools
+        if: inputs.editor && inputs.project_tools
+        shell: pwsh
+        run: |
+          $target = if ($IsWindows) { "windows-x86_64" } else { "linux-x86_64" }
+          $profile = Join-Path $env:RUNNER_TEMP "qiwe-signed-tools"
+          $env:IWE_DATA_DIR = Join-Path $env:RUNNER_TEMP "qiwe-install-check"
+          python tools/check_frontend_install.py --editor ../editor --target $target --packages rust go php typescript --profile $profile
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:IWE_DATA_DIR = $profile
+          $env:QIWE_DATA_DIR = $profile
+          Set-Location ../editor
+          cargo test --locked --bin qiwe -- --ignored --nocapture signed_profiles_build_and_run navigation_history::tests::project_tools
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         id: angular_node
         if: ${{ !cancelled() && steps.fixtures.outcome == 'success' }}

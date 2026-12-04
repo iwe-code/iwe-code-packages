@@ -1,0 +1,11 @@
+{
+  "require-dev": {
+    "vimeo/psalm": "^6"
+  },
+  "name": "example/psalm",
+  "config": {
+    "platform": {
+      "php": "8.3.16"
+    }
+  }
+}

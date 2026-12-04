@@ -1,4 +1,5 @@
 /target/
+/tests/projects/rust/target/
 /dist/
 /.build/
 __pycache__/

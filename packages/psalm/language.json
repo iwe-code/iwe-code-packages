@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "psalm",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "php": "php",
+        "phtml": "php"
+      },
+      "rootFiles": [
+        "psalm.xml",
+        "psalm.xml.dist"
+      ],
+      "priority": 20,
+      "methods": [
+        "textDocument/diagnostic"
+      ],
+      "server": {
+        "program": "php",
+        "args": [
+          "${root}/vendor/bin/psalm-language-server"
+        ]
+      }
+    }
+  ]
+}

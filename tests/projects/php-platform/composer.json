@@ -1,0 +1,15 @@
+{
+  "name": "qiwe-fixture/php-platform",
+  "description": "Compare a Composer platform override with the running interpreter",
+  "require": {
+    "php": ">=99.0",
+    "ext-pdo": "*",
+    "ext-qiwe-unavailable": "^1.0"
+  },
+  "config": {
+    "platform": {
+      "php": "99.0.0",
+      "ext-qiwe-unavailable": "1.0.0"
+    }
+  }
+}

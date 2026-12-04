@@ -1,0 +1,40 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "af2d8376fc2b6e9faa96ff0b033bbab0",
+    "packages": [
+        {
+            "name": "fixture/badges",
+            "version": "1.2.3",
+            "dist": {
+                "type": "path",
+                "url": "packages/badges",
+                "reference": "651ac80a97b5d79e692866823ad1a294654b6bfe"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "BadgeKit\\": "src/"
+                }
+            },
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "ext-pdo": "*"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.9.0"
+}

@@ -11,12 +11,12 @@
     "ru": "Редактируйте шаблоны CSS и переходите к типам тем Emotion.",
     "es": "Edita plantillas CSS y navega por temas tipados de Emotion."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
-  "minAppVersion": "1.6.11",
+  "minAppVersion": "1.7.0-rc.1",
   "dependencies": {
-    "react": "0.1.0",
+    "react": "0.2.0",
     "css": "0.1.0"
   },
   "detect": {

@@ -12,7 +12,9 @@ use walkdir::WalkDir;
 mod kit;
 mod less;
 mod next;
+mod react;
 mod styles;
+mod symfony;
 
 const MAX_FILE: usize = 2 * 1024 * 1024;
 const MAX_OPEN: usize = 80;
@@ -21,12 +23,14 @@ const SCAN_LIMIT: usize = 24_000;
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Framework {
     Next,
+    React,
     Styles,
     Less,
     Nuxt,
     SvelteKit,
     Django,
     Laravel,
+    Symfony,
 }
 
 pub(super) struct Project {
@@ -146,6 +150,53 @@ fn enclosing_expression<'a>(
     (offset < finish).then_some((&source[begin..finish], offset - begin))
 }
 
+fn blade_view(source: &str, offset: usize) -> Option<&str> {
+    let start = source.get(..offset)?.rfind('@')?;
+    if source[..start].ends_with('@') {
+        return None;
+    }
+    let call = &source[start + 1..];
+    let open = call.find('(')?;
+    let target_argument = match call[..open].trim_end() {
+        "extends" | "include" | "includeIf" | "each" | "component" | "includeIsolated" => 0,
+        "includeWhen" | "includeUnless" => 1,
+        _ => return None,
+    };
+    let args_start = start + open + 2;
+    let args = &source[args_start..];
+    // Include nested calls when locating the comma before a conditional view name.
+    let before = args.get(..offset.checked_sub(args_start)?)?;
+    let quote = before.rfind(['\'', '"'])?;
+    let name = &args[quote + 1..];
+    let delimiter = args[quote..].chars().next()?;
+    let (name, tail) = name.split_once(delimiter)?;
+    if name.contains(['$', '\\'])
+        || offset > args_start + quote + 1 + name.len()
+        || !matches!(tail.trim_start().chars().next(), Some(',' | ')'))
+    {
+        return None;
+    }
+    let mut depth = 0usize;
+    let mut argument = 0;
+    let mut at_start = true;
+    for token in tokens(&args[..quote], Framework::Laravel) {
+        if !token.literal {
+            match token.value {
+                "(" | "[" | "{" => depth += 1,
+                ")" | "]" | "}" => depth = depth.checked_sub(1)?,
+                "," if depth == 0 => {
+                    argument += 1;
+                    at_start = true;
+                    continue;
+                }
+                _ => {}
+            }
+        }
+        at_start = false;
+    }
+    (depth == 0 && at_start && argument == target_argument).then_some(name)
+}
+
 fn template_reference(framework: Framework, source: &str, offset: usize) -> Option<Link<'_>> {
     match framework {
         Framework::Django => {
@@ -162,13 +213,29 @@ fn template_reference(framework: Framework, source: &str, offset: usize) -> Opti
             }
         }
         Framework::Laravel => {
+            let prefix = source.get(..offset)?;
+            if [("{{--", "--}}"), ("@verbatim", "@endverbatim")]
+                .into_iter()
+                .any(|(open, close)| {
+                    prefix
+                        .rfind(open)
+                        .is_some_and(|start| prefix.rfind(close).is_none_or(|end| start > end))
+                })
+            {
+                return None;
+            }
+            if let Some(name) = blade_view(source, offset) {
+                return Some(Link::Template(name));
+            }
             let (tag, local) = enclosing_expression(source, offset, "{{", "}}")
                 .or_else(|| enclosing_expression(source, offset, "{!!", "!!}"))?;
             reference(framework, tag, local)
         }
         Framework::Next
+        | Framework::React
         | Framework::Nuxt
         | Framework::SvelteKit
+        | Framework::Symfony
         | Framework::Styles
         | Framework::Less => None,
     }
@@ -182,7 +249,12 @@ fn reference(framework: Framework, source: &str, offset: usize) -> Option<Link<'
     let before = &seq[..index];
     let value = seq[index].value;
     match framework {
-        Framework::Nuxt | Framework::SvelteKit | Framework::Styles | Framework::Less => None,
+        Framework::Nuxt
+        | Framework::React
+        | Framework::SvelteKit
+        | Framework::Styles
+        | Framework::Less
+        | Framework::Symfony => None,
         Framework::Next => {
             let tag = before
                 .iter()
@@ -371,6 +443,9 @@ impl Project {
         let offset = byte_offset(&source, line, column)?;
         if self.framework == Framework::Styles {
             return styles::locations(self, path, offset, false, false);
+        }
+        if self.framework == Framework::Symfony {
+            return Some(self.locations(symfony::definitions(self, path, &source, offset)?));
         }
         if self.framework == Framework::Less {
             return Some(self.locations(less::definitions(self, path, &source, offset)?));

@@ -1,5 +1,44 @@
 # Language support
 
+## Project metadata
+
+The Rust, Go, PHP, and TypeScript profiles include a native project reader. The editor launches the
+installed reader with `--project-model cargo`, `go`, `composer`, or `node` in the manifest
+directory. The profile declares its reader and manifest names in
+`server.settings.qiwe.projectModel`. The same TypeScript reader serves JavaScript projects.
+
+Cargo reports its resolved package IDs through frozen metadata. Go reports the selected build list
+and module edges. The Go reader puts alternate manifests and checksum files in a temporary
+directory. Composer reads the lockfile, the configured vendor directory, and installed package
+records. In an installed PHP package, it follows Composer installation records back to the consuming
+project inside the open workspace. The npm reader follows the consuming package's installation path.
+It reads package entries from version 2 and 3 lockfiles. Both JSON readers retain the original
+UTF-16 lockfile position.
+
+Run `cargo test --locked -p iwe-framework-navigation project_model -- --include-ignored` with Go on
+the executable path to verify all four readers.
+
+Project readers advertise package management with `managesDependencies`. For a selected workspace
+member, `--dependency-command ADAPTER REQUEST` returns a program, arguments, and affected files.
+Preparing the command reads the project. The editor handles confirmation, execution, and comparison.
+The Node reader uses the project’s manager declaration, lockfile, or configuration. A Yarn command
+can rewrite formatting in other workspace manifests. Its review includes those files.
+
+The Yarn reader parses the generated Plug'n'Play state and the lockfile without loading project
+JavaScript. Archive requests use `--dependency-source REQUEST`. The adapter checks the archive’s
+SHA-512 checksum against the lockfile before extracting package files. The editor supplies
+`QIWE_LANGUAGE_SOURCE_CACHE`. Read-only source copies remain outside the project. The Bun reader
+maps text lockfile entries to their consuming workspace and preserves their source ranges.
+[Plug'n'Play specification](https://yarnpkg.com/advanced/pnp-spec) ·
+[Bun lockfile](https://bun.com/docs/pm/cli/install#lockfile)
+
+The Composer reader checks platform requirements against the interpreter that runs Composer. It
+obtains the executable and version from Composer's version report. If that report lacks the
+interpreter, the reader checks the PHP CLI available in the project directory. The project and its
+PHP dependency show the detected interpreter.
+
+## Language packages
+
 Install the language pack and its required tools. QIWE Code discovers local programs or uses a
 selected executable. Install project dependencies according to the project's own instructions. The
 language packs distribute editor settings and native adapters. Each external server keeps its
@@ -29,6 +68,7 @@ Native and CSS-in-JS packages require QIWE Code 1.6.11 or later.
 | PHP          | Intelephense 1.18.5 and a Composer project                                                            | Local classes, dependencies, completion and definitions                                   |
 | Next.js      | React pack and the included QIWE Code adapter                                                         | App Router and Pages Router paths, including dynamic segments                             |
 | Django       | Python pack and the included QIWE Code adapter                                                        | Literal template paths and named routes                                                   |
+| Symfony      | PHP pack and the included QIWE Code adapter                                                           | Twig templates, explicit services and named routes                                        |
 | Laravel      | PHP pack and the included QIWE Code adapter                                                           | Literal Blade view names and named routes                                                 |
 
 Vue 2.2.12 uses its TypeScript service in non-hybrid mode. Install this server version for the Vue
@@ -45,17 +85,49 @@ completion. Dynamic expressions remain in TypeScript.
 
 ## Upstream distributions
 
+- [rust-analyzer](https://rust-analyzer.github.io/) uses the project's Rust toolchain. Install
+  `rust-analyzer` and `rust-src` with rustup to navigate crates and standard library sources. Open
+  `tests/projects/rust`, follow `Badge` into the library, and run `cargo test -p badges
+  formats_number`.
 - [TypeScript Language Server](https://github.com/typescript-language-server/typescript-language-server)
-  uses Apache-2.0.
+  uses Apache-2.0. Renaming an exported declaration updates imports through same-name re-exports. An
+  explicit import alias keeps its local name.
 - [Vue Language Tools](https://github.com/vuejs/language-tools) uses MIT.
 - [Svelte Language Tools](https://github.com/sveltejs/language-tools) uses MIT.
 - [Angular's editor integration](https://github.com/angular/vscode-ng-language-service) uses MIT.
 - [Pyright](https://github.com/microsoft/pyright) uses MIT.
 - [gopls](https://go.dev/gopls/) uses the Go tools license.
+- Set `check.command = "clippy"` in the project's `rust-analyzer.toml` to surface Clippy
+  diagnostics. Install Clippy for the active toolchain.
+  [Rust diagnostics](https://rust-analyzer.github.io/book/diagnostics.html).
+- The Go package applies formatting and analysis settings from `.qiwe/gopls.json` when launching
+  gopls. Set `analyses.shadow` to `true` in a nested JSON object to check shadowed variables.
+  [Go analyzer settings](https://go.dev/gopls/settings#analyses-map-string-bool).
 - [Intelephense](https://intelephense.com/docs) uses its publisher's license. Install Intelephense
   through its publisher.
+- Install the Psalm package alongside PHP to read diagnostics from the project's
+  `vendor/bin/psalm-language-server`. Install `vimeo/psalm` through Composer and configure
+  `psalm.xml` or `psalm.xml.dist`.
+  [Psalm language server](https://psalm.dev/docs/running_psalm/language_server/).
+- In projects with configured PHPStan, PHPCS or PHP-CS-Fixer, Phpactor runs their installed Composer
+  binaries. The last tool also handles **Format**. An explicit disable in `.phpactor.json` overrides
+  automatic selection.
+  [Phpactor settings](https://phpactor.readthedocs.io/en/master/reference/configuration.html).
+- The optional Phpactor package provides code actions, member renaming, and navigation to types and
+  implementations in Composer projects. Install the PHP package alongside it. Use the Phpactor
+  executable from your PATH or choose `phpactor.phar` in QIWE’s language server settings. The
+  archive requires PHP on PATH. [Phpactor releases](https://github.com/phpactor/phpactor/releases)
+  and [supported operations](https://phpactor.readthedocs.io/en/master/lsp/support.html).
+- The optional PHPantom package provides call hierarchy and inline hints in Composer projects.
+  Install the PHP package and place `phpantom_lsp` on PATH. You can also select its executable in
+  Settings. The server can label arguments and infer the types of closure parameters.
+  [PHPantom releases](https://github.com/PHPantom-dev/phpantom_lsp/releases).
 
 ## Navigation adapters
+
+The Laravel package opens named routes from Blade expressions. It also opens templates from literal
+names in `@extends`, `@include`, and conditional include directives. Install the PHP package and
+open the project that contains `artisan`.
 
 The adapters resolve source literals without executing project code. They constrain all returned
 paths to the active project. They read open editor snapshots for changed route declarations.
@@ -87,6 +159,14 @@ paths to the active project. They read open editor snapshots for changed route d
   include `reverse()`, `reverse_lazy()`, and `redirect()`. Template `url` tags use the same lookup.
   One explicit `app_name` namespace is supported. Runtime URL configuration can require additional
   information.
+- Symfony reads the nearest Composer project. Open `tests/projects/symfony`. Follow a controller's
+  template name into Twig. Follow its parent, include or imported macro. The adapter reads
+  `twig.default_path` and ordered `twig.paths` from `config/packages/twig.yaml`. Named services open
+  at their explicit keys in `config/services.yaml` or a local YAML import. Twig's `path` and `url`
+  open named YAML routes and PHP route attributes in explicitly imported controllers. Loader
+  services, generated route names and computed configuration require runtime information.
+  [Symfony templates](https://symfony.com/doc/current/templates.html) and
+  [Symfony service configuration](https://symfony.com/doc/current/service_container.html).
 - Laravel resolves `view()` and `View::make()` against `resources/views`. It reads literal
   `->name()` calls in files under `routes`. Literal `route()` calls also work in Blade echo
   expressions. Dynamic names, route group prefixes and custom view paths require additional
@@ -222,6 +302,11 @@ check both targets and the return locations. Set `IWE_LANGUAGE_PACK_FIXTURES` to
 copied workspace. Set `IWE_LANGUAGE_PACK_SOURCES` to this repository and add the workspace's
 `node_modules/.bin` directory to `PATH`.
 
+The dependency panel reads pnpm v9 importers and snapshots. It retains locked versions when an
+installation is missing. Run the editor test
+`dependency_panel_opens_the_pnpm_snapshot_of_each_next_import` to check both lockfile locations from
+inside QIWE.
+
 ## ESLint and Vite project checks
 
 Install the ESLint package, the external `vscode-eslint-language-server` executable and the
@@ -237,3 +322,44 @@ source file. Vite uses `resolve.alias` at build time. Its compiled output export
 `VITE_ALIAS` and `VITE_ALIAS` in that order. QIWE's TypeScript provider reports the build-only
 import as unresolved. [TypeScript path mappings](https://www.typescriptlang.org/tsconfig/paths.html)
 and [Vite aliases](https://vite.dev/config/shared-options.html#resolve-alias).
+
+### Rust and Go debugging
+
+The Rust package selects `lldb-dap` for Rust source files. The Go package selects `dlv dap` for Go
+source files. Rust uses standard input and output. Delve selects a free local port and reports it to
+the editor. Both packages support the editor's **Debug to cursor** action. Configure project targets
+in `.qiwe/launch.json`. See the editor's language server guide for launch examples.
+
+The PHP package selects the [PHP Debug adapter](https://github.com/xdebug/vscode-php-debug) for
+Xdebug. CLI launches use a free local port. Listening configurations accept web requests and map
+server paths to local files.
+
+The TypeScript package selects the
+[standalone JavaScript debugger](https://github.com/microsoft/vscode-js-debug/releases) for
+TypeScript and JavaScript. It uses a local port to inspect the Node.js process. TypeScript projects
+use generated files and their source maps.
+
+The PHP runner finds PHPUnit and Pest in the Composer project's configured binary directory. Run a
+method, a Pest declaration under `describe`, or a named literal dataset from its source. Escaped
+filter delimiters and regular expression characters match the selected name. A dynamic Pest data
+expression or a combination of datasets needs runtime discovery. Use the locked
+`tests/projects/pest` fixture to check method and dataset selection.
+
+The Go test adapter follows nested `testing.T.Run` calls with unique literal names. It quotes each
+part of the selected test's filter. A sibling with a similar name stays unselected. Dynamic names
+and repeated registrations require runtime discovery.
+
+The Go package recognizes gopls benchmark lenses and project fuzz targets with a `*testing.F`
+parameter. The editor can run the whole package, rerun a selected test with the race detector, or
+fuzz for ten seconds. Use `tests/projects/go-modes` to verify all three actions and a benchmark.
+
+In QIWE, open **Settings → Language servers** to select Cargo features or Go build tags for the
+current project. The Rust package passes features to rust-analyzer and individual Cargo tests. The
+Go package uses the tags for gopls, individual Go tests, and Delve builds. Clearing the field
+restores the package defaults. The Rust package also exposes rust-analyzer's macro expansion at the
+selected call.
+
+The Rust acceptance workspace contains the `demo` application and the `badges` library. Build the
+workspace with `cargo build --locked`. Its LLDB configuration opens `target/debug/demo`. Stop on
+`badge.label()` in the application and step into the implementation in the library. Enable
+`badges/accent` to switch the definition of `accent_name`.

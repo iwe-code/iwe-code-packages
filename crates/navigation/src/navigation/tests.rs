@@ -15,7 +15,7 @@ impl Fixture {
         fs::create_dir(&path).unwrap();
         Self(path.canonicalize().unwrap())
     }
-    fn file(&self, path: &str, content: &str) -> PathBuf {
+    pub(super) fn file(&self, path: &str, content: &str) -> PathBuf {
         let path = self.0.join(path);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(&path, content).unwrap();
@@ -83,6 +83,37 @@ fn selects_laravel_view_and_named_route_declaration() {
     assert_eq!(hits.len(), 1);
     assert_eq!(hits[0]["uri"], Url::from_file_path(route).unwrap().as_str());
     assert_eq!(hits[0]["range"]["start"]["line"], 2);
+}
+
+#[test]
+fn blade_directives_open_only_their_static_view_argument() {
+    let f = Fixture::new();
+    let project = Project::new(Framework::Laravel, f.0.clone()).unwrap();
+    let target = f.file("resources/views/shared/card.blade.php", "");
+    let uri = Url::from_file_path(target).unwrap();
+    for (line, expected) in [
+        ("@include('shared.card', ['theme' => 'dark'])", true),
+        (r#"@extends( "shared.card" )"#, true),
+        ("@@include('shared.card')", false),
+        ("{{-- @include('shared.card') --}}", false),
+        ("@verbatim @include('shared.card') @endverbatim", false),
+        ("@include('shared.card' . $suffix)", false),
+        ("@includeWhen($enabled, 'shared.card')", true),
+        ("@includeUnless(check($a, $b), 'shared.card')", true),
+        ("@includeWhen('shared.card', $dynamic)", false),
+        ("@include('unknown', ['name' => 'shared.card'])", false),
+    ] {
+        let p = f.file("resources/views/page.blade.php", line);
+        let hits = project
+            .definitions(&p, 0, line.find("shared.card").unwrap() + 2)
+            .unwrap_or_default();
+        if expected {
+            assert_eq!(hits.len(), 1, "{line}");
+            assert_eq!(hits[0]["uri"], uri.as_str());
+        } else {
+            assert!(hits.is_empty(), "{line}");
+        }
+    }
 }
 
 #[test]

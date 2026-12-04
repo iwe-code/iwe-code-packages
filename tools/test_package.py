@@ -6,10 +6,20 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from package import pack
+from package import ROOT, pack
 
 
 class PackageTests(unittest.TestCase):
+    def test_catalog_contains_exact_dependencies_of_each_package(self):
+        releases = {
+            info["id"]: info for path in (ROOT / "packages").glob("*/release.json")
+            if (info := json.loads(path.read_bytes()))
+        }
+        for package in releases.values():
+            for dependency, version in package["dependencies"].items():
+                with self.subTest(package=package["id"], dependency=dependency):
+                    self.assertEqual(releases[dependency]["version"], version)
+
     def test_theme_digest(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
@@ -44,14 +54,14 @@ class PackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch("package.subprocess.run") as run:
             output = Path(tmp)
             with patch.dict("os.environ", {"QIWE_MODULE_SIGNING_KEY": "fixture"}, clear=True):
-                pack("vue", output, [], output / "editor", output, "org/packages", False)
+                pack("vue", output, ["linux-x86_64"], output / "editor", output, "org/packages", False)
             self.assertEqual(run.call_args.kwargs["env"]["IWE_MODULE_SIGNING_KEY"], "fixture")
 
     def test_language_payload(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
             file = pack(
-                "vue", output, [], None, output, "qiwe-code/qiwe-code-packages", True
+                "vue", output, ["linux-x86_64"], None, output, "qiwe-code/qiwe-code-packages", True
             )
             self.assertTrue(file.name.endswith(".qiwe-language.unsigned"))
             with tarfile.open(file) as archive:
@@ -85,9 +95,9 @@ class PackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch("package.subprocess.run"):
             output = Path(tmp)
             targets = ["linux-x86_64", "macos-aarch64"]
-            for package in ("styled-components", "emotion", "react-native"):
+            for package in ("styled-components", "emotion", "react-native", "python"):
                 archive = pack(package, output, targets, output, output, "org/packages", False)
-                record = json.loads((output / f"{package}-v0.1.0.catalog.json").read_bytes())
-                self.assertEqual(record["platforms"], ["all"] if package == "react-native" else targets)
+                record = json.loads(next(output.glob(f"{package}-v*.catalog.json")).read_bytes())
+                self.assertEqual(record["platforms"], ["all"] if package == "python" else targets)
                 with tarfile.open(archive) as bundle:
                     self.assertEqual(json.load(bundle.extractfile("manifest.json"))["entry"], {})

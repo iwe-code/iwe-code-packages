@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "rust",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "rs": "rust"
+      },
+      "rootFiles": [
+        "Cargo.toml",
+        "rust-project.json"
+      ],
+      "server": {
+        "program": "rust-analyzer",
+        "settings": {
+          "qiwe": {
+            "macroExpansion": "rust-analyzer/expandMacro",
+            "buildSelection": "cargoFeatures",
+            "projectModel": {
+              "adapter": "cargo",
+              "manifests": [
+                "Cargo.toml"
+              ]
+            },
+            "testRunner": {
+              "adapter": "cargo",
+              "method": "experimental/runnables"
+            },
+            "debugAdapter": {
+              "id": "lldb",
+              "program": "lldb-dap",
+              "args": [],
+              "transport": "stdio",
+              "languages": [
+                "rust"
+              ],
+              "exampleProgram": "target/debug/app",
+              "commands": {
+                "run": {
+                  "default": [
+                    "${program}",
+                    "${args}"
+                  ]
+                },
+                "build": [
+                  "cargo",
+                  "build",
+                  "${buildFlags}"
+                ]
+              }
+            }
+          }
+        },
+        "args": [],
+        "projectSettings": {
+          "file": "rust-analyzer.toml",
+          "section": "rust-analyzer",
+          "choices": {
+            "check.command": [
+              "check",
+              "clippy"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "example/pest",
+  "require-dev": {
+    "pestphp/pest": "^4"
+  },
+  "config": {
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    },
+    "platform": {
+      "php": "8.3.16"
+    }
+  }
+}

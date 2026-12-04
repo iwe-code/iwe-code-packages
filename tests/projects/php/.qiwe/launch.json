@@ -1,0 +1,10 @@
+{
+  "configurations": [
+    {
+      "name": "Short badge label",
+      "type": "php",
+      "program": "vendor/bin/phpunit",
+      "args": ["--no-progress", "--filter", "/::testShortLabel$/", "tests/BadgePreviewTest.php"]
+    }
+  ]
+}

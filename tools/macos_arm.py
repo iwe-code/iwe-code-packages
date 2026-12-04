@@ -79,7 +79,7 @@ def verify(repository, revision, run_id):
     subprocess.run([
         sys.executable, str(ROOT / "tools/probe.py"),
         "--native-only", "--adapter", str(binaries / "iwe-framework-navigation"),
-        str(ROOT / "tests/projects"), "django", "laravel", "next", "nuxt", "sveltekit", "less", "style-navigation",
+        str(ROOT / "tests/projects"), "django", "laravel", "symfony", "next", "nuxt", "sveltekit", "less", "style-navigation",
     ], check=True)
     print("Verified macOS arm64 release archive:", artifacts["macos-aarch64"]["digest"])
 

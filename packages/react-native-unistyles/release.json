@@ -11,12 +11,12 @@
     "ru": "Переходите к темам и вариантам стилей мобильных компонентов.",
     "es": "Abre temas y variantes de estilos en componentes móviles."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
-  "minAppVersion": "1.6.11",
+  "minAppVersion": "1.7.0-rc.1",
   "dependencies": {
-    "react-native": "0.1.0"
+    "react-native": "0.1.1"
   },
   "detect": {
     "requiresPackages": [

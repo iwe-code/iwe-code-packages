@@ -11,12 +11,12 @@
     "ru": "Переходите из NuxtLink к страницам Nuxt и открывайте автоматически импортированные компоненты и функции.",
     "es": "Abre componentes y funciones autoimportados y páginas enlazadas mediante NuxtLink."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
   "minAppVersion": "1.6.8",
   "dependencies": {
-    "vue": "0.1.0"
+    "vue": "0.1.1"
   },
   "detect": {
     "rootFiles": [

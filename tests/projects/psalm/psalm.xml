@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<psalm errorLevel="1" xmlns="https://getpsalm.org/schema/config">
+    <projectFiles><file name="Quality.php"/></projectFiles>
+</psalm>

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "phpantom",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "php": "php",
+        "phtml": "php"
+      },
+      "rootFiles": [
+        "composer.json"
+      ],
+      "priority": 20,
+      "methods": [
+        "textDocument/prepareCallHierarchy",
+        "textDocument/inlayHint"
+      ],
+      "server": {
+        "program": "phpantom_lsp"
+      }
+    }
+  ]
+}

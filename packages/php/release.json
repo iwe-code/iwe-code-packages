@@ -11,10 +11,10 @@
     "ru": "Переходите к классам PHP и зависимостям Composer.",
     "es": "Navega por las clases PHP y las dependencias de Composer."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
-  "minAppVersion": "1.6.8",
+  "minAppVersion": "1.7.0-rc.1",
   "dependencies": {},
   "detect": {
     "rootFiles": [

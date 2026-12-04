@@ -1,0 +1,12 @@
+{
+  "configurations": [
+    {
+      "name": "Short label subtest",
+      "type": "go",
+      "mode": "test",
+      "program": "profile",
+      "cwd": "profile",
+      "args": ["-test.run", "^TestLabel$/^short_label$"]
+    }
+  ]
+}

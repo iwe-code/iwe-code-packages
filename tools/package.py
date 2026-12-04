@@ -33,7 +33,11 @@ def add(archive, name, content):
 
 
 def uses_adapter(profile):
-    return any(not route["server"].get("program") for route in profile["routes"])
+    return any(
+        not route["server"].get("program")
+        or route["server"].get("settings", {}).get("qiwe", {}).get("projectModel")
+        for route in profile["routes"]
+    )
 
 
 def has_native_dependency(dependencies):

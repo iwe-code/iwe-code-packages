@@ -11,10 +11,10 @@
     "ru": "Переходите между пакетами Go и шаблонами с помощью gopls.",
     "es": "Navega por paquetes y plantillas de Go con gopls."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
-  "minAppVersion": "1.6.8",
+  "minAppVersion": "1.7.0-rc.1",
   "dependencies": {},
   "detect": {
     "rootFiles": [

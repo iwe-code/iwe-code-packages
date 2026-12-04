@@ -1,0 +1,34 @@
+{
+  "id": "symfony",
+  "kind": "language",
+  "name": {
+    "en": "Symfony",
+    "ru": "Symfony",
+    "es": "Symfony"
+  },
+  "description": {
+    "en": "Open Twig templates, routes and service definitions.",
+    "ru": "Открывайте шаблоны Twig, маршруты и объявления сервисов.",
+    "es": "Abre plantillas Twig, rutas y definiciones de servicios."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.7.0-rc.1",
+  "dependencies": {
+    "php": "0.1.1"
+  },
+  "detect": {
+    "rootFiles": [
+      "composer.json"
+    ],
+    "extensions": [
+      "php",
+      "twig"
+    ],
+    "requiresPackages": [
+      "symfony/framework-bundle",
+      "symfony/symfony"
+    ]
+  }
+}

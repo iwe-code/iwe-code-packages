@@ -1,0 +1,9 @@
+{
+  "name": "qiwe-selected-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "vitest": "4.1.12"
+  },
+  "packageManager": "pnpm@9.15.1+sha1.abc117858086cb10ecb54828d180b035cb6c8fdd"
+}

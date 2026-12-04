@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+    {{ include('@Shop/badge.html.twig', {label: label}) }}
+    <a href="{{ url('app_shop_offers') }}">Offers</a>
+    <a href="{{ path('shop_detail') }}">Shop</a>
+{% endblock %}

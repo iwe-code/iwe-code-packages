@@ -37,7 +37,7 @@ def select_build(repository, revision, run_id=None):
     files = {item["name"]: item for item in artifacts if not item["expired"]}
     required = {
         "macos-aarch64", "macos-aarch64-tests", "macos-x86_64",
-        "windows-x86", "windows-x86_64", "linux-x86", "linux-x86_64",
+        "windows-x86", "windows-x86_64", "linux-x86", "linux-x86_64", "linux-aarch64",
     }
     if not required.issubset(files):
         raise ValueError("Required platform artifacts have expired or are missing")

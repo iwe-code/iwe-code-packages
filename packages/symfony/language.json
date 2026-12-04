@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "symfony",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "php": "php",
+        "twig": "twig"
+      },
+      "rootFiles": [
+        "composer.json"
+      ],
+      "methods": [
+        "textDocument/definition"
+      ],
+      "priority": 50,
+      "server": {
+        "args": [
+          "symfony"
+        ]
+      },
+      "requiresPackages": [
+        "symfony/framework-bundle",
+        "symfony/symfony"
+      ]
+    }
+  ]
+}

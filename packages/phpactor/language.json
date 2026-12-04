@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "phpactor",
+  "version": "0.1.0",
+  "routes": [
+    {
+      "languages": {
+        "php": "php",
+        "phtml": "php"
+      },
+      "rootFiles": [
+        "composer.json"
+      ],
+      "priority": 20,
+      "methods": [
+        "textDocument/codeAction",
+        "textDocument/rename",
+        "textDocument/implementation",
+        "textDocument/typeDefinition"
+      ],
+      "server": {
+        "program": "phpactor",
+        "args": [
+          "language-server"
+        ],
+        "projectTools": [
+          {
+            "rootFiles": [
+              "phpstan.neon",
+              "phpstan.neon.dist",
+              "phpstan.dist.neon"
+            ],
+            "executable": "vendor/bin/phpstan",
+            "methods": [
+              "textDocument/diagnostic"
+            ],
+            "enableOption": "language_server_phpstan.enabled"
+          },
+          {
+            "rootFiles": [
+              "phpcs.xml",
+              "phpcs.xml.dist",
+              ".phpcs.xml",
+              ".phpcs.xml.dist"
+            ],
+            "executable": "vendor/bin/phpcs",
+            "methods": [
+              "textDocument/diagnostic"
+            ],
+            "enableOption": "php_code_sniffer.enabled"
+          },
+          {
+            "rootFiles": [
+              ".php-cs-fixer.php",
+              ".php-cs-fixer.dist.php"
+            ],
+            "executable": "vendor/bin/php-cs-fixer",
+            "methods": [
+              "textDocument/diagnostic",
+              "textDocument/formatting"
+            ],
+            "enableOption": "language_server_php_cs_fixer.enabled"
+          }
+        ],
+        "initializationOptions": {
+          "language_server_configuration.auto_config": false
+        },
+        "projectToolSettingsFile": ".phpactor.json"
+      }
+    }
+  ]
+}

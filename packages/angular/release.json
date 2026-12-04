@@ -11,12 +11,12 @@
     "ru": "Переходите к определениям из файлов и встроенных шаблонов Angular.",
     "es": "Navega desde plantillas Angular externas e integradas."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
   "minAppVersion": "1.6.8",
   "dependencies": {
-    "typescript": "0.1.0"
+    "typescript": "0.1.1"
   },
   "detect": {
     "rootFiles": [

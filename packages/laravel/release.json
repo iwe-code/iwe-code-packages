@@ -11,12 +11,12 @@
     "ru": "Открывайте шаблоны Blade и именованные маршруты.",
     "es": "Abre plantillas Blade y rutas con nombre."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
-  "minAppVersion": "1.6.8",
+  "minAppVersion": "1.7.0-rc.1",
   "dependencies": {
-    "php": "0.1.0"
+    "php": "0.1.1"
   },
   "detect": {
     "rootFiles": [

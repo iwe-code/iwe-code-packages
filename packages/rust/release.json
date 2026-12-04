@@ -1,0 +1,28 @@
+{
+  "id": "rust",
+  "kind": "language",
+  "name": {
+    "en": "Rust",
+    "ru": "Rust",
+    "es": "Rust"
+  },
+  "description": {
+    "en": "Explore Rust types, traits and Cargo workspace members with rust-analyzer.",
+    "ru": "Изучайте типы, трейты и пакеты рабочего пространства Cargo с помощью rust-analyzer.",
+    "es": "Explora tipos, traits y paquetes del espacio de trabajo Cargo con rust-analyzer."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.7.0-rc.1",
+  "dependencies": {},
+  "detect": {
+    "rootFiles": [
+      "Cargo.toml",
+      "rust-project.json"
+    ],
+    "extensions": [
+      "rs"
+    ]
+  }
+}

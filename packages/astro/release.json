@@ -11,12 +11,12 @@
     "ru": "Дополняйте код и переходите к объявлениям в компонентах, шаблонах и стилях Astro.",
     "es": "Completa código y navega por componentes, plantillas y estilos de Astro."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
   "minAppVersion": "1.6.8",
   "dependencies": {
-    "typescript": "0.1.0"
+    "typescript": "0.1.1"
   },
   "detect": {
     "rootFiles": [

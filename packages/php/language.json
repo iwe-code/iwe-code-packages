@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "php",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "routes": [
     {
       "languages": {
@@ -13,6 +13,66 @@
       ],
       "server": {
         "program": "intelephense",
+        "settings": {
+          "qiwe": {
+            "projectModel": {
+              "adapter": "composer",
+              "manifests": [
+                "composer.json"
+              ]
+            },
+            "testRunner": {
+              "adapter": "phpunit"
+            },
+            "debugAdapter": {
+              "id": "php",
+              "program": "php-debug-adapter",
+              "args": [],
+              "transport": "stdio",
+              "languages": [
+                "php"
+              ],
+              "exampleProgram": "${file}",
+              "supportsListen": true,
+              "script": {
+                "runtime": "node",
+                "file": "php-debug/extension/out/phpDebug.js"
+              },
+              "launchDefaults": {
+                "hostname": "127.0.0.1",
+                "port": 0,
+                "runtimeArgs": [
+                  "-d",
+                  "xdebug.mode=debug",
+                  "-d",
+                  "xdebug.start_with_request=yes",
+                  "-d",
+                  "xdebug.client_host=127.0.0.1",
+                  "-d",
+                  "xdebug.client_port=${port}"
+                ],
+                "env": {
+                  "XDEBUG_MODE": "debug"
+                }
+              },
+              "commands": {
+                "runtime": "php",
+                "run": {
+                  "default": [
+                    "${runtime}",
+                    "${runtimeArgs}",
+                    "${program}",
+                    "${args}"
+                  ]
+                },
+                "build": [
+                  "composer",
+                  "dump-autoload"
+                ]
+              }
+            }
+          }
+        },
         "args": [
           "--stdio"
         ],

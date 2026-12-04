@@ -7,16 +7,16 @@
     "es": "React"
   },
   "description": {
-    "en": "Use the TypeScript service in React components.",
-    "ru": "Используйте TypeScript для работы с компонентами React.",
-    "es": "Utiliza TypeScript en componentes React."
+    "en": "Edit React components and extract selected JSX into a component.",
+    "ru": "Редактируйте компоненты React и извлекайте выделенный JSX в отдельный компонент.",
+    "es": "Edita componentes React y extrae el JSX seleccionado en un componente."
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "author": "QIWE Code",
-  "minAppVersion": "1.6.8",
+  "minAppVersion": "1.7.0-rc.1",
   "dependencies": {
-    "typescript": "0.1.0"
+    "typescript": "0.1.1"
   },
   "detect": {
     "rootFiles": [

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "go",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "routes": [
     {
       "languages": {
@@ -16,15 +16,113 @@
       ],
       "server": {
         "program": "gopls",
+        "initializationOptions": {
+          "semanticTokens": true,
+          "codelenses": {
+            "test": true
+          }
+        },
         "args": [
           "serve"
         ],
         "settings": {
           "gopls": {
+            "semanticTokens": true,
             "templateExtensions": [
               "tmpl",
               "gotmpl",
               "gohtml"
+            ],
+            "codelenses": {
+              "test": true
+            },
+            "hints": {
+              "assignVariableTypes": true,
+              "parameterNames": true,
+              "rangeVariableTypes": true
+            }
+          },
+          "qiwe": {
+            "buildSelection": "goBuildTags",
+            "projectModel": {
+              "adapter": "go",
+              "manifests": [
+                "go.work",
+                "go.mod"
+              ]
+            },
+            "testRunner": {
+              "adapter": "go",
+              "method": "textDocument/codeLens",
+              "suffix": "_test.go"
+            },
+            "debugAdapter": {
+              "id": "go",
+              "program": "dlv",
+              "args": [
+                "dap",
+                "--listen=127.0.0.1:0"
+              ],
+              "transport": "announced-port",
+              "languages": [
+                "go"
+              ],
+              "exampleProgram": ".",
+              "commands": {
+                "run": {
+                  "default": [
+                    "go",
+                    "run",
+                    "${buildFlags}",
+                    "${program}",
+                    "${args}"
+                  ],
+                  "exec": [
+                    "${program}",
+                    "${args}"
+                  ],
+                  "test": [
+                    "go",
+                    "test",
+                    "${buildFlags}",
+                    "${program}",
+                    "-args",
+                    "${args}"
+                  ]
+                },
+                "build": [
+                  "go",
+                  "build",
+                  "${buildFlags}",
+                  "./..."
+                ]
+              }
+            }
+          }
+        },
+        "projectSettings": {
+          "file": ".qiwe/gopls.json",
+          "section": "gopls",
+          "choices": {
+            "gofumpt": [
+              true,
+              false
+            ],
+            "staticcheck": [
+              true,
+              false
+            ],
+            "analyses.printf": [
+              true,
+              false
+            ],
+            "analyses.shadow": [
+              true,
+              false
+            ],
+            "analyses.unreachable": [
+              true,
+              false
             ]
           }
         }

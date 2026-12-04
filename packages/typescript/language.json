@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "typescript",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "routes": [
     {
       "languages": {
@@ -24,7 +24,75 @@
         "args": [
           "--stdio"
         ],
-        "npmPackage": "typescript-language-server"
+        "npmPackage": "typescript-language-server",
+        "initializationOptions": {
+          "preferences": {
+            "providePrefixAndSuffixTextForRename": false,
+            "includeInlayParameterNameHints": "literals",
+            "includeInlayVariableTypeHints": true,
+            "includeInlayFunctionParameterTypeHints": true,
+            "includeInlayFunctionLikeReturnTypeHints": true
+          }
+        },
+        "settings": {
+          "qiwe": {
+            "projectModel": {
+              "adapter": "node",
+              "manifests": [
+                "package.json"
+              ]
+            },
+            "testRunner": {
+              "adapter": "javascript"
+            },
+            "debugAdapter": {
+              "id": "pwa-node",
+              "program": "js-debug-adapter",
+              "args": [
+                "0",
+                "127.0.0.1"
+              ],
+              "script": {
+                "runtime": "node",
+                "file": "js-debug/src/dapDebugServer.js"
+              },
+              "childTargetKey": "__pendingTargetId",
+              "transport": "announced-port",
+              "languages": [
+                "javascript",
+                "javascriptreact",
+                "typescript",
+                "typescriptreact"
+              ],
+              "exampleProgram": "${file}",
+              "launchDefaults": {
+                "console": "internalConsole",
+                "sourceMaps": true,
+                "pauseForSourceMap": true,
+                "runtimeSourcemapPausePatterns": [
+                  "${program}"
+                ],
+                "__workspaceFolder": "${workspaceFolder}"
+              },
+              "commands": {
+                "runtime": "node",
+                "run": {
+                  "default": [
+                    "${runtime}",
+                    "${runtimeArgs}",
+                    "${program}",
+                    "${args}"
+                  ]
+                },
+                "build": [
+                  "npm",
+                  "run",
+                  "build"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   ]

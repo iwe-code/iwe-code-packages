@@ -1,4 +1,4 @@
-"""Build test-signed frontend packages and install them through the QIWE store."""
+"""Build test-signed language packages and install them through the QIWE store."""
 
 import argparse
 import os
@@ -19,8 +19,13 @@ FRONTEND_PACKAGES = (
 )
 
 
-def check(editor, target):
+def check(editor, target, packages=FRONTEND_PACKAGES, profile=None):
     editor = editor.resolve(strict=True)
+    install_env = {}
+    if profile is not None:
+        profile = profile.resolve()
+        profile.mkdir(parents=True, exist_ok=False)
+        install_env["IWE_TEST_INSTALL_PROFILE"] = str(profile)
     with tempfile.TemporaryDirectory(prefix="qiwe-frontend-install-") as temporary:
         workspace = Path(temporary)
         signer = workspace / "signer"
@@ -55,7 +60,7 @@ def check(editor, target):
         cargo_target = os.environ.get("CARGO_BUILD_TARGET", "")
         shutil.copy2(build / cargo_target / "release" / name, binaries / target / name)
         signing_env = dict(os.environ, QIWE_MODULE_SIGNING_KEY=private_key.decode("ascii"))
-        for package in FRONTEND_PACKAGES:
+        for package in packages:
             subprocess.run(
                 [sys.executable, ROOT / "tools/package.py", package, "--target", target,
                  "--binary-dir", binaries, "--qiwe", signer, "--output", assets],
@@ -69,7 +74,7 @@ def check(editor, target):
             raise ValueError("The selected editor lacks the frontend store verification")
         subprocess.run(
             command + ["--", "--ignored", "--nocapture"], cwd=editor, check=True,
-            env=dict(os.environ, IWE_TEST_SIGNED_PACKS=str(assets)),
+            env=dict(os.environ, IWE_TEST_SIGNED_PACKS=str(assets), **install_env),
         )
 
 
@@ -77,5 +82,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--editor", required=True, type=Path)
     parser.add_argument("--target", required=True, choices=TARGETS, help="The current host package target")
+    parser.add_argument("--profile", type=Path, help="Create a new test profile with the verified packages")
+    parser.add_argument("--packages", nargs="+", default=FRONTEND_PACKAGES,
+                        choices=sorted(p.parent.name for p in (ROOT / "packages").glob("*/language.json")),
+                        help="Language packages to install together. Include their language dependencies.")
     args = parser.parse_args()
-    check(args.editor, args.target)
+    check(args.editor, args.target, args.packages, args.profile)

@@ -1,6 +1,9 @@
 //! Resolve framework literals through the Language Server Protocol.
 
 mod navigation;
+mod php_names;
+mod project_model;
+mod test_target;
 use navigation::{Framework, Project};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
@@ -40,13 +43,27 @@ fn path(uri: &Value) -> Option<std::path::PathBuf> {
 }
 
 fn main() -> io::Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("--test-target") {
+        return test_target::run();
+    }
+    if std::env::args().nth(1).as_deref() == Some("--dependency-source") {
+        return project_model::open_archive();
+    }
+    if std::env::args().nth(1).as_deref() == Some("--dependency-command") {
+        return project_model::management::run();
+    }
+    if std::env::args().nth(1).as_deref() == Some("--project-model") {
+        return project_model::run();
+    }
     let framework = match std::env::args().nth(1).as_deref() {
         Some("less") => Framework::Less,
         Some("styles") => Framework::Styles,
         Some("nuxt") => Framework::Nuxt,
         Some("sveltekit") => Framework::SvelteKit,
+        Some("react") => Framework::React,
         Some("next") => Framework::Next,
         Some("django") => Framework::Django,
+        Some("symfony") => Framework::Symfony,
         Some("laravel") => Framework::Laravel,
         _ => return Err(io::ErrorKind::InvalidInput.into()),
     };
@@ -59,7 +76,7 @@ fn main() -> io::Result<()> {
         let result = match message["method"].as_str() {
             Some("initialize") => {
                 project = path(&params["rootUri"]).and_then(|root| Project::new(framework, root));
-                json!({"capabilities":{"textDocumentSync":1,"definitionProvider":true,"referencesProvider":framework==Framework::Styles,"positionEncoding":"utf-16"}})
+                json!({"capabilities":{"textDocumentSync":1,"definitionProvider":framework!=Framework::React,"codeActionProvider":framework==Framework::React,"referencesProvider":framework==Framework::Styles,"positionEncoding":"utf-16"}})
             }
             Some("textDocument/didOpen" | "textDocument/didChange") => {
                 if let (Some(project), Some(path), Some(text)) = (
@@ -110,6 +127,12 @@ fn main() -> io::Result<()> {
                     })
                     .unwrap_or_default();
                 json!(targets)
+            }
+            Some("textDocument/codeAction") if framework == Framework::React => {
+                let action = project
+                    .as_ref()
+                    .and_then(|project| project.react_action(params));
+                json!(action.into_iter().collect::<Vec<_>>())
             }
             Some("exit") => break,
             Some("shutdown") => Value::Null,

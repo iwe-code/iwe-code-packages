@@ -25,6 +25,9 @@ tools/package.py qiwe-tide`. The command writes the release asset and its catalo
 Use tag `<package-id>-v<version>` for each release. Upload the asset without changing its bytes.
 Submit its generated catalog record to the store.
 
+Language packages specify exact dependency versions. When a dependency changes, update the dependent
+package's version and profile together. Check indirect dependencies before signing the catalog.
+
 ## Signed packages
 
 The QIWE Code release signer verifies its public key before signing. Set `QIWE_MODULE_SIGNING_KEY`
@@ -40,7 +43,7 @@ When packaging a portable profile with a native dependency, pass the dependency'
 The store offers the profile on those platforms.
 
 Language packs use separately installed upstream servers. Install the compatible toolchain for the
-project. The adapters for Next.js, Django, and Laravel ship native Rust executables.
+project. The adapters for Next.js, Django, Laravel, and Symfony ship native Rust executables.
 
 Read [language support](TOOLS.md) for tool versions and integration checks.
 

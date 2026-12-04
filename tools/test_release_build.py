@@ -15,7 +15,7 @@ class ReleaseBuildTests(unittest.TestCase):
             "head_repository": {"full_name": self.repo}, "repository": {"full_name": self.repo},
         }
         names = ("macos-aarch64", "macos-aarch64-tests", "macos-x86_64",
-                 "linux-x86", "linux-x86_64", "windows-x86", "windows-x86_64")
+                 "linux-x86", "linux-x86_64", "linux-aarch64", "windows-x86", "windows-x86_64")
         assets = [{"name": name, "expired": False} for name in names]
         return run, assets
 
@@ -35,7 +35,7 @@ class ReleaseBuildTests(unittest.TestCase):
         ):
             identifier, files = select_build(self.repo, self.revision)
             self.assertEqual(identifier, 8)
-            self.assertEqual(len(files), 7)
+            self.assertEqual(set(files), {item["name"] for item in assets})
 
     def test_rejects_expired_artifacts_and_unverified_digest(self):
         run, assets = self.fixture()

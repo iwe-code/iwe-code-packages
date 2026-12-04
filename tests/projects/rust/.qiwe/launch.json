@@ -1,0 +1,9 @@
+{
+  "configurations": [
+    {
+      "name": "Badge application",
+      "type": "lldb",
+      "program": "target/debug/demo"
+    }
+  ]
+}

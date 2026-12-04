@@ -884,5 +884,14 @@
     "with": "color (",
     "message": "expected \")\"",
     "recover": true
+  },
+  {
+    "project": "psalm",
+    "file": "Quality.php",
+    "method": "diagnostic",
+    "replace": "return (int) $value;",
+    "with": "return $value;",
+    "message": "return",
+    "recover": true
   }
 ]

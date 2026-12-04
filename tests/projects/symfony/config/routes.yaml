@@ -1,0 +1,8 @@
+shop_detail:
+  path: /shop
+  controller: App\Controller\ShopController::index
+
+catalog:
+  resource: ../src/Controller/
+  type: attribute
+  name_prefix: app_

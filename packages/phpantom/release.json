@@ -1,0 +1,30 @@
+{
+  "id": "phpantom",
+  "kind": "language",
+  "name": {
+    "en": "PHPantom",
+    "ru": "PHPantom",
+    "es": "PHPantom"
+  },
+  "description": {
+    "en": "Explore PHP calls and see inline parameter names and inferred types in Composer projects.",
+    "ru": "Изучайте вызовы PHP в проектах Composer. Редактор показывает имена параметров и выведенные типы прямо в коде.",
+    "es": "Explora llamadas PHP y consulta nombres de parámetros y tipos inferidos en proyectos Composer."
+  },
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "QIWE Code",
+  "minAppVersion": "1.7.0-rc.1",
+  "dependencies": {
+    "php": "0.1.1"
+  },
+  "detect": {
+    "rootFiles": [
+      "composer.json"
+    ],
+    "extensions": [
+      "php",
+      "phtml"
+    ]
+  }
+}

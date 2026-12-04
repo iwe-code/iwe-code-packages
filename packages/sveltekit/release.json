@@ -11,12 +11,12 @@
     "ru": "Переходите из ссылок в компонентах Svelte к страницам SvelteKit.",
     "es": "Abre páginas de SvelteKit desde enlaces de componentes Svelte."
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "Apache-2.0",
   "author": "QIWE Code",
   "minAppVersion": "1.6.8",
   "dependencies": {
-    "svelte": "0.1.0"
+    "svelte": "0.1.1"
   },
   "detect": {
     "rootFiles": [

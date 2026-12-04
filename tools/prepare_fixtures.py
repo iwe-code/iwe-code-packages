@@ -11,7 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def prepare(target, modules, composer):
-    shutil.copytree(ROOT / "tests/projects", target)
+    projects = ROOT / "tests/projects"
+    shutil.copytree(
+        projects, target,
+        ignore=lambda path, names: {"target"} if Path(path) == projects / "rust" else set(),
+    )
     for name in ("css-modules", "postcss", "stylelint", "eslint", "astro", "vue", "nuxt", "svelte", "sveltekit", "angular", "typescript", "react", "next", "react-native", "react-native-unistyles", "expo", "emotion", "styled-components"):
         (target / name / "node_modules").symlink_to(
             modules.resolve(), target_is_directory=True
@@ -34,17 +38,19 @@ def prepare(target, modules, composer):
     (folder / "__init__.py").write_text(
         'def title() -> str:\n    return "Ada"\n', encoding="utf8"
     )
-    subprocess.run(
-        [
-            shutil.which(composer) or composer,
-            "dump-autoload",
-            "--no-plugins",
-            "--no-scripts",
-            "--quiet",
-        ],
-        cwd=target / "php",
-        check=True,
-    )
+    for project in ("php", "psalm"):
+        subprocess.run(
+            [
+                shutil.which(composer) or composer,
+                "install",
+                "--no-interaction",
+                "--no-plugins",
+                "--no-scripts",
+                "--quiet",
+            ],
+            cwd=target / project,
+            check=True,
+        )
 
 
 if __name__ == "__main__":

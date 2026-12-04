@@ -24,11 +24,16 @@ on:
           django,
           eslint,
           go,
+          rust,
           qiwe-counter,
           qiwe-tide,
           iwe-counter,
           iwe-tide,
           laravel,
+          symfony,
+          phpactor,
+          psalm,
+          phpantom,
           next,
           nuxt,
           sveltekit,
@@ -87,6 +92,7 @@ jobs:
           - { os: macos-15-intel, target: aarch64-apple-darwin, id: macos-aarch64 }
           - { os: macos-15-intel, target: x86_64-apple-darwin, id: macos-x86_64 }
           - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, id: linux-x86_64 }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, id: linux-aarch64 }
           - { os: ubuntu-22.04, target: i686-unknown-linux-gnu, id: linux-x86 }
           - { os: windows-2022, target: x86_64-pc-windows-msvc, id: windows-x86_64 }
           - { os: windows-2022, target: i686-pc-windows-msvc, id: windows-x86 }
@@ -174,7 +180,7 @@ jobs:
         run: |
           python3 tools/package.py "$PACKAGE" --qiwe .build/signer \
             --target macos-aarch64 --target macos-x86_64 \
-            --target linux-x86_64 --target linux-x86 --target windows-x86_64 --target windows-x86
+            --target linux-x86_64 --target linux-x86 --target linux-aarch64 --target windows-x86_64 --target windows-x86
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: prepared-releases

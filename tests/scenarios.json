@@ -1,5 +1,48 @@
 [
   {
+    "project": "rust",
+    "file": "badges/src/lib.rs",
+    "method": "definition",
+    "marker": "assets/badge.txt",
+    "offset": 8,
+    "target": "badges/assets/badge.txt",
+    "editorOnly": true
+  },
+  {
+    "project": "rust",
+    "file": "badges/src/lib.rs",
+    "method": "definition",
+    "marker": "assets/badge.svg",
+    "offset": 8,
+    "target": "badges/assets/badge.svg",
+    "editorOnly": true
+  },
+  {
+    "project": "go",
+    "file": "cmd/assets.go",
+    "method": "definition",
+    "marker": "assets/short label.txt",
+    "offset": 8,
+    "target": "cmd/assets/short label.txt"
+  },
+  {
+    "project": "go",
+    "file": "cmd/assets.go",
+    "method": "definition",
+    "marker": "assets/*.txt",
+    "offset": 8,
+    "target": "cmd/assets/short label.txt",
+    "editorOnly": true
+  },
+  {
+    "project": "rust",
+    "file": "app/src/main.rs",
+    "method": "definition",
+    "marker": "let badge = Badge",
+    "offset": 13,
+    "target": "badges/src/badge.rs"
+  },
+  {
     "project": "vue",
     "file": "src/App.vue",
     "method": "definition",
@@ -174,6 +217,62 @@
     "marker": "template \"card",
     "offset": 12,
     "target": "cmd/card.tmpl"
+  },
+  {
+    "project": "symfony",
+    "file": "templates/shop/detail.html.twig",
+    "method": "definition",
+    "marker": "app_shop_offers",
+    "offset": 5,
+    "target": "src/Controller/ShopController.php"
+  },
+  {
+    "project": "symfony",
+    "file": "src/Controller/ShopController.php",
+    "method": "definition",
+    "marker": "shop.badge",
+    "offset": 3,
+    "target": "config/services/badges.yaml"
+  },
+  {
+    "project": "symfony",
+    "file": "src/Controller/ShopController.php",
+    "method": "definition",
+    "marker": "shop/detail.html.twig",
+    "offset": 3,
+    "target": "templates/shop/detail.html.twig"
+  },
+  {
+    "project": "symfony",
+    "file": "templates/shop/detail.html.twig",
+    "method": "definition",
+    "marker": "@Shop/badge",
+    "offset": 3,
+    "target": "design/badge.html.twig"
+  },
+  {
+    "project": "symfony",
+    "file": "templates/shop/detail.html.twig",
+    "method": "definition",
+    "marker": "base.html.twig",
+    "offset": 3,
+    "target": "templates/base.html.twig"
+  },
+  {
+    "project": "symfony",
+    "file": "templates/shop/detail.html.twig",
+    "method": "definition",
+    "marker": "shop_detail",
+    "offset": 3,
+    "target": "config/routes.yaml"
+  },
+  {
+    "project": "laravel",
+    "file": "resources/views/shop/detail.blade.php",
+    "method": "definition",
+    "marker": "shop.price",
+    "offset": 5,
+    "target": "resources/views/shop/price.blade.php"
   },
   {
     "project": "laravel",
