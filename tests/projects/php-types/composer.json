@@ -1,0 +1,12 @@
+{
+  "name": "fixture/model",
+  "autoload": {
+    "psr-4": {
+      "Demo\\": "src/"
+    },
+    "classmap": [
+      "legacy/",
+      "src/Badge.php"
+    ]
+  }
+}

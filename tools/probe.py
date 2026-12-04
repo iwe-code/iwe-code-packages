@@ -48,6 +48,7 @@ class Client:
         self.sequence = 0
         self.diagnostics = {}
         self.versions = {}
+        self.project_ready = False
 
     def receive(self):
         stream = self.process.stdout
@@ -91,6 +92,8 @@ class Client:
         raise TimeoutError(method)
 
     def notification(self, msg):
+        if msg["method"] == "experimental/serverStatus":
+            self.project_ready = msg["params"].get("quiescent") is True
         if msg["method"] == "textDocument/publishDiagnostics":
             params = msg["params"]
             self.diagnostics[file_path(params["uri"])] = params
@@ -109,6 +112,21 @@ class Client:
             if msg["method"] == "workspace/workspaceFolders":
                 result = [{"uri": self.root.as_uri(), "name": self.root.name}]
             self.send({"id": msg["id"], "result": result})
+
+    def wait_for_rust_project(self, timeout=60):
+        deadline = time.monotonic() + timeout
+        while not self.project_ready:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("rust-analyzer did not finish loading the Cargo workspace")
+            try:
+                msg = self.messages.get(timeout=remaining)
+            except queue.Empty as error:
+                raise TimeoutError("rust-analyzer did not report a ready Cargo workspace") from error
+            if msg is None:
+                raise RuntimeError("rust-analyzer exited while loading the Cargo workspace")
+            if "method" in msg:
+                self.notification(msg)
 
     def stop(self):
         self.process.terminate()
@@ -269,6 +287,7 @@ def check(project, provider, scenarios, args, log, bundled=False, program=None):
                 "rootPath": str(base),
                 "workspaceFolders": [{"uri": base.as_uri(), "name": project}],
                 "capabilities": {
+                    "experimental": {"serverStatusNotification": True},
                     "workspace": {"configuration": True, "workspaceFolders": True},
                     "textDocument": {
                         "completion": {"completionItem": {"snippetSupport": False}},
@@ -309,6 +328,8 @@ def check(project, provider, scenarios, args, log, bundled=False, program=None):
                         },
                     }
                 )
+            if (initialized.get("serverInfo") or {}).get("name") == "rust-analyzer":
+                client.wait_for_rust_project()
             if scenario["method"] == "diagnostic":
                 if not check_diagnostics(client, uri, doc, scenario, capabilities):
                     ok = False

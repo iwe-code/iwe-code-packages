@@ -365,3 +365,10 @@ The Rust acceptance workspace contains the `demo` application and the `badges` l
 workspace with `cargo build --locked`. Its LLDB configuration opens `target/debug/demo`. Stop on
 `badge.label()` in the application and step into the implementation in the library. Enable
 `badges/accent` to switch the definition of `accent_name`.
+
+The `node-conditions`, `cargo-traits`, `go-methods`, and `php-types` projects cover 24 additional
+source locations. They exercise conditional Node exports, Cargo associated types, Go method sets,
+and PHPDoc virtual members. The PHP project also renders its computed label from a mixed PHP and
+HTML page. Prepare the fixtures with `tools/prepare_fixtures.py`. Run the four projects with
+`tools/probe.py` or execute `tools/check_editor.py node22` with the editor checkout and prepared
+fixtures.

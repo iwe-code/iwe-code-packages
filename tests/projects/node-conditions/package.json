@@ -1,0 +1,1 @@
+{ "name": "consumer", "type": "module", "imports": { "#label": "./domain.ts" } }

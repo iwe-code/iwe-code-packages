@@ -14,7 +14,7 @@ def prepare(target, modules, composer):
     projects = ROOT / "tests/projects"
     shutil.copytree(
         projects, target,
-        ignore=lambda path, names: {"target"} if Path(path) == projects / "rust" else set(),
+        ignore=lambda path, names: {"target"} if Path(path) in (projects / "rust", projects / "cargo-traits") else set(),
     )
     for name in ("css-modules", "postcss", "stylelint", "eslint", "astro", "vue", "nuxt", "svelte", "sveltekit", "angular", "typescript", "react", "next", "react-native", "react-native-unistyles", "expo", "emotion", "styled-components"):
         (target / name / "node_modules").symlink_to(
@@ -24,6 +24,10 @@ def prepare(target, modules, composer):
         local = target / project / "node_modules"
         local.mkdir()
         (local / "tailwindcss").symlink_to(modules.resolve() / package, target_is_directory=True)
+    conditions = target / "node-conditions"
+    shutil.copytree(conditions / "packages/dual", conditions / "node_modules/dual")
+    subprocess.run([shutil.which(composer) or composer, "dump-autoload", "--no-plugins", "--no-scripts"],
+                   cwd=target / "php-types", check=True)
     env = target / "python/.venv"
     subprocess.run(
         [sys.executable, "-m", "venv", "--without-pip", str(env)], check=True

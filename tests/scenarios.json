@@ -1092,5 +1092,237 @@
     "offset": 4,
     "target": "src/badges/badge.ts",
     "targetLine": 8
+  },
+  {
+    "project": "node-conditions",
+    "file": "client.mts",
+    "method": "definition",
+    "marker": "mod.fromPackage",
+    "offset": 5,
+    "target": "node_modules/dual/index.d.mts",
+    "provider": "typescript"
+  },
+  {
+    "project": "node-conditions",
+    "file": "client.mjs",
+    "method": "definition",
+    "marker": "mod.fromPackage",
+    "offset": 5,
+    "target": "node_modules/dual/index.d.mts",
+    "provider": "typescript"
+  },
+  {
+    "project": "node-conditions",
+    "file": "client.cts",
+    "method": "definition",
+    "marker": "mod.fromPackage",
+    "offset": 5,
+    "target": "node_modules/dual/index.d.cts",
+    "provider": "typescript"
+  },
+  {
+    "project": "node-conditions",
+    "file": "client.cjs",
+    "method": "definition",
+    "marker": "mod.fromPackage",
+    "offset": 5,
+    "target": "node_modules/dual/index.d.cts",
+    "provider": "typescript"
+  },
+  {
+    "project": "node-conditions",
+    "file": "client.ts",
+    "method": "definition",
+    "marker": "console.log(label",
+    "offset": 13,
+    "target": "domain.ts",
+    "provider": "typescript"
+  },
+  {
+    "project": "node-conditions",
+    "file": "client.ts",
+    "method": "definition",
+    "marker": "name:badgeName",
+    "offset": 6,
+    "target": "models/badge.ts",
+    "provider": "typescript"
+  },
+  {
+    "project": "node-conditions",
+    "file": "client.ts",
+    "method": "definition",
+    "marker": "./domain.js",
+    "offset": 3,
+    "target": "domain.ts",
+    "provider": "typescript"
+  },
+  {
+    "project": "node-conditions",
+    "file": "screen.tsx",
+    "method": "definition",
+    "marker": "<Chip",
+    "offset": 2,
+    "target": "view.jsx",
+    "provider": "typescript"
+  },
+  {
+    "project": "cargo-traits",
+    "file": "src/lib.rs",
+    "method": "definition",
+    "marker": "T: Catalog",
+    "offset": 4,
+    "target": "src/model.rs",
+    "targetLine": 0,
+    "provider": "rust"
+  },
+  {
+    "project": "cargo-traits",
+    "file": "src/lib.rs",
+    "method": "definition",
+    "marker": "T::Item<'_>",
+    "offset": 4,
+    "target": "src/model.rs",
+    "targetLine": 1,
+    "provider": "rust"
+  },
+  {
+    "project": "cargo-traits",
+    "file": "src/lib.rs",
+    "method": "definition",
+    "marker": "item.current()",
+    "offset": 6,
+    "target": "src/model.rs",
+    "targetLine": 4,
+    "provider": "rust"
+  },
+  {
+    "project": "cargo-traits",
+    "file": "src/lib.rs",
+    "method": "definition",
+    "marker": "-> Entry",
+    "offset": 4,
+    "target": "src/model.rs",
+    "targetLine": 6,
+    "provider": "rust"
+  },
+  {
+    "project": "go-methods",
+    "file": "main.go",
+    "method": "definition",
+    "marker": "value := left.ID",
+    "offset": 15,
+    "target": "left/id.go",
+    "targetLine": 2,
+    "provider": "go"
+  },
+  {
+    "project": "go-methods",
+    "file": "main.go",
+    "method": "definition",
+    "marker": "other right.ID",
+    "offset": 13,
+    "target": "right/id.go",
+    "targetLine": 2,
+    "provider": "go"
+  },
+  {
+    "project": "go-methods",
+    "file": "main.go",
+    "method": "definition",
+    "marker": "e.Label()",
+    "offset": 3,
+    "target": "left/id.go",
+    "targetLine": 4,
+    "provider": "go"
+  },
+  {
+    "project": "go-methods",
+    "file": "main.go",
+    "method": "definition",
+    "marker": "entry.Label()",
+    "offset": 7,
+    "target": "main.go",
+    "targetLine": 7,
+    "provider": "go"
+  },
+  {
+    "project": "go-methods",
+    "file": "main.go",
+    "method": "definition",
+    "marker": "collect(e)",
+    "offset": 1,
+    "target": "main.go",
+    "targetLine": 10,
+    "provider": "go"
+  },
+  {
+    "project": "php-types",
+    "file": "index.php",
+    "method": "definition",
+    "marker": "new Badge()",
+    "offset": 5,
+    "target": "src/Badge.php",
+    "targetLine": 7,
+    "provider": "php"
+  },
+  {
+    "project": "php-types",
+    "file": "index.php",
+    "method": "definition",
+    "marker": "Shade::Light",
+    "offset": 8,
+    "target": "src/Badge.php",
+    "targetLine": 5,
+    "provider": "php"
+  },
+  {
+    "project": "php-types",
+    "file": "index.php",
+    "method": "definition",
+    "marker": "$badge->visible()",
+    "offset": 9,
+    "target": "src/Badge.php",
+    "targetLine": 4,
+    "provider": "php"
+  },
+  {
+    "project": "php-types",
+    "file": "index.php",
+    "method": "definition",
+    "marker": "new Lookup()",
+    "offset": 5,
+    "target": "legacy/Lookup.php",
+    "targetLine": 4,
+    "provider": "php"
+  },
+  {
+    "project": "php-types",
+    "file": "index.php",
+    "method": "definition",
+    "marker": "current()->caption()",
+    "offset": 12,
+    "target": "src/Badge.php",
+    "targetLine": 9,
+    "provider": "php"
+  },
+  {
+    "project": "php-types",
+    "file": "index.php",
+    "method": "definition",
+    "marker": "badge->caption()",
+    "offset": 8,
+    "target": "src/Badge.php",
+    "targetLine": 9,
+    "provider": "php"
+  },
+  {
+    "project": "php-types",
+    "file": "src/Badge.php",
+    "method": "definition",
+    "marker": "#[Title]",
+    "offset": 3,
+    "target": "src/Badge.php",
+    "targetLine": 6,
+    "provider": "php"
   }
 ]

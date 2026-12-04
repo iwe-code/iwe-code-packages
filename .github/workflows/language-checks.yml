@@ -149,7 +149,7 @@ jobs:
           cache-on-failure: true
       - name: Verify definitions, completions, references and diagnostics
         if: ${{ !inputs.editor }}
-        run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" style-navigation stylelint eslint vite-aliases tailwind-v3 tailwind-v4 astro css sass stylus postcss css-modules scss less vue nuxt svelte sveltekit react react-native react-native-unistyles unistyles-v2 expo styled-components emotion typescript python rust go php psalm django laravel symfony next
+        run: python tools/probe.py "$RUNNER_TEMP/iwe-projects" style-navigation stylelint eslint vite-aliases tailwind-v3 tailwind-v4 astro css sass stylus postcss css-modules scss less vue nuxt svelte sveltekit react react-native react-native-unistyles unistyles-v2 expo styled-components emotion typescript python rust cargo-traits go go-methods php php-types node-conditions psalm django laravel symfony next
       - name: Verify the QIWE Code client and platform shortcut
         if: inputs.editor
         shell: pwsh

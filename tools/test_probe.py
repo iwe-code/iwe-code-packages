@@ -1,7 +1,8 @@
+import queue
 import unittest
 from pathlib import PurePosixPath, PureWindowsPath
 
-from probe import file_path
+from probe import Client, file_path
 
 
 class FileUriTests(unittest.TestCase):
@@ -21,3 +22,17 @@ class FileUriTests(unittest.TestCase):
             file_path("file://localhost/work/file%20x", windows=False),
             PurePosixPath("/work/file x"),
         )
+
+
+class ProjectReadinessTests(unittest.TestCase):
+    def test_ready_notification_can_arrive_after_opening_a_document(self):
+        client = Client.__new__(Client)
+        client.messages = queue.Queue()
+        client.project_ready = False
+        for ready in [False, True]:
+            client.messages.put({"method": "experimental/serverStatus", "params": {"quiescent": ready}})
+        client.wait_for_rust_project(timeout=1)
+        self.assertTrue(client.project_ready)
+        client.notification({"method": "experimental/serverStatus", "params": {"quiescent": False}})
+        with self.assertRaises(TimeoutError):
+            client.wait_for_rust_project(timeout=0)
