@@ -180,7 +180,7 @@ jobs:
         run: |
           python3 tools/package.py "$PACKAGE" --qiwe .build/signer \
             --target macos-aarch64 --target macos-x86_64 \
-            --target linux-x86_64 --target linux-x86 --target linux-aarch64 --target windows-x86_64 --target windows-x86
+            --target linux-x86_64 --target linux-x86 --target windows-x86_64 --target windows-x86
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
         with:
           name: prepared-releases

@@ -42,6 +42,10 @@ platform through `--target`. For example, run `python3 tools/package.py next --t
 When packaging a portable profile with a native dependency, pass the dependency's published targets.
 The store offers the profile on those platforms.
 
+Official packages use the six targets distributed by QIWE Code. CI also builds and tests Linux ARM64
+binaries for local packaging. Published dependencies determine which targets a package can
+advertise.
+
 Language packs use separately installed upstream servers. Install the compatible toolchain for the
 project. The adapters for Next.js, Django, Laravel, and Symfony ship native Rust executables.
 
