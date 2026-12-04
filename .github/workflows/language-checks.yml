@@ -71,7 +71,13 @@ jobs:
       - run: cargo build --workspace --locked --release
       - name: Check the offline package graphs and local Go replacements
         run: cargo test --locked -p iwe-framework-navigation project_model -- --include-ignored
-      - run: rustup component add rust-analyzer rust-src
+      - name: Use the package toolchain in temporary Rust projects
+        run: |
+          toolchain=$(rustup show active-toolchain | awk '{print $1}')
+          rustup component add --toolchain "$toolchain" rust-analyzer rust-src
+          echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          RUSTUP_TOOLCHAIN="$toolchain" rust-analyzer --version
       - run: go install golang.org/x/tools/gopls@v0.24.0
       - name: Install upstream language tools in the runner's temporary directory
         run: |
