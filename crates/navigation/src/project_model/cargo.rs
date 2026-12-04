@@ -8,11 +8,15 @@ use std::{
     process::Command,
 };
 
-pub(super) fn load(directory: &Path) -> io::Result<Value> {
+pub(super) fn load(directory: &Path, features: &str) -> io::Result<Value> {
     let metadata = |extra: &[&str]| -> io::Result<Value> {
+        let mut command = Command::new("cargo");
+        command.args(["metadata", "--format-version=1", "--frozen"]);
+        if !features.is_empty() {
+            command.arg(format!("--features={features}"));
+        }
         let bytes = super::output(
-            Command::new("cargo")
-                .args(["metadata", "--format-version=1", "--frozen"])
+            command
                 .args(extra)
                 .current_dir(directory)
                 .env("RUSTUP_AUTO_INSTALL", "0")
@@ -63,6 +67,21 @@ pub(super) fn load(directory: &Path) -> io::Result<Value> {
     Ok(model)
 }
 
+/// Keep every entry point, including targets unavailable with the selected features.
+fn targets(package: &Value) -> io::Result<Vec<Value>> {
+    let invalid = || io::Error::from(io::ErrorKind::InvalidData);
+    let mut entries = Vec::new();
+    for target in package["targets"].as_array().ok_or_else(invalid)? {
+        for kind in target["kind"].as_array().ok_or_else(invalid)? {
+            entries.push(json!({
+                "kind": kind, "name": target["name"], "source": target["src_path"],
+                "edition": target["edition"], "requires": target["required-features"]
+            }));
+        }
+    }
+    Ok(entries)
+}
+
 /// A new workspace can declare dependencies before Cargo selects any versions.
 fn declarations(metadata: &Value) -> io::Result<Value> {
     let invalid = || io::Error::from(io::ErrorKind::InvalidData);
@@ -100,7 +119,7 @@ fn declarations(metadata: &Value) -> io::Result<Value> {
                 "platform":dependency["target"],"optional":dependency["optional"].as_bool().unwrap_or(false)}));
         }
         packages.insert(id.to_owned(),json!({"name":member["name"],"version":member["version"],"manifest":member["manifest_path"],
-            "origin":"workspace","dependencies":edges,"source":member["targets"].as_array().and_then(|targets|targets.first()).and_then(|target|target["src_path"].as_str())}));
+            "origin":"workspace","dependencies":edges,"buildTargets":targets(member)?,"source":member["targets"].as_array().and_then(|targets|targets.first()).and_then(|target|target["src_path"].as_str())}));
     }
     Ok(json!({"schema":1,"members":members,"packages":packages}))
 }
@@ -136,8 +155,8 @@ fn graph(metadata: &Value) -> io::Result<Value> {
         } else {
             "registry"
         };
-        let targets = record["targets"].as_array().ok_or_else(invalid)?;
-        let source = targets
+        let entry_points = record["targets"].as_array().ok_or_else(invalid)?;
+        let source = entry_points
             .iter()
             .find(|item| {
                 item["kind"].as_array().is_some_and(|kinds| {
@@ -150,7 +169,7 @@ fn graph(metadata: &Value) -> io::Result<Value> {
                 })
             })
             .or_else(|| {
-                targets.iter().find(|item| {
+                entry_points.iter().find(|item| {
                     item["kind"]
                         .as_array()
                         .is_some_and(|kinds| kinds.iter().any(|kind| kind == "bin"))
@@ -190,7 +209,8 @@ fn graph(metadata: &Value) -> io::Result<Value> {
             }
         }
         packages.insert(id,json!({"name":name,"version":version,"origin":origin,
-            "manifest":record["manifest_path"],"source":source,"locked":locked,"dependencies":dependencies}));
+            "manifest":record["manifest_path"],"source":source,"locked":locked,"dependencies":dependencies,
+            "buildTargets":targets(record)?, "activeFeatures":node["features"]}));
     }
     Ok(json!({"schema":1,"members":members,"packages":packages}))
 }

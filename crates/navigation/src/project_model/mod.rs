@@ -52,7 +52,10 @@ pub(super) fn open_archive() -> io::Result<()> {
 
 pub(super) fn run() -> io::Result<()> {
     let mut model = match std::env::args().nth(2).as_deref() {
-        Some("cargo") => cargo::load(&std::env::current_dir()?)?,
+        Some("cargo") => cargo::load(
+            &std::env::current_dir()?,
+            &std::env::args().nth(3).unwrap_or_default(),
+        )?,
         Some("composer") => {
             let directory = std::env::current_dir()?;
             let owner = std::env::var_os("QIWE_LANGUAGE_PROJECT_ROOT")

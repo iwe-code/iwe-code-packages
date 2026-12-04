@@ -7,13 +7,15 @@ installed reader with `--project-model cargo`, `go`, `composer`, or `node` in th
 directory. The profile declares its reader and manifest names in
 `server.settings.qiwe.projectModel`. The same TypeScript reader serves JavaScript projects.
 
-Cargo reports its resolved package IDs through frozen metadata. Go reports the selected build list
-and module edges. The Go reader puts alternate manifests and checksum files in a temporary
-directory. Composer reads the lockfile, the configured vendor directory, and installed package
-records. In an installed PHP package, it follows Composer installation records back to the consuming
-project inside the open workspace. The npm reader follows the consuming package's installation path.
-It reads package entries from version 2 and 3 lockfiles. Both JSON readers retain the original
-UTF-16 lockfile position.
+Cargo reports its resolved package IDs through frozen metadata. Its reader accepts a comma-separated
+feature selection after `--project-model cargo`. It reports active features for resolved packages.
+Each target includes its Cargo kind, source file, edition, and required features. Go reports the
+selected build list and module edges. The Go reader puts alternate manifests and checksum files in a
+temporary directory. Composer reads the lockfile, the configured vendor directory, and installed
+package records. In an installed PHP package, it follows Composer installation records back to the
+consuming project inside the open workspace. The npm reader follows the consuming package's
+installation path. It reads package entries from version 2 and 3 lockfiles. Both JSON readers retain
+the original UTF-16 lockfile position.
 
 Run `cargo test --locked -p iwe-framework-navigation project_model -- --include-ignored` with Go on
 the executable path to verify all four readers.

@@ -55,7 +55,7 @@ fn cargo_graph_matches_the_resolved_member_its_source_and_its_locked_entry() {
         .unwrap();
     let lock = root.join("Cargo.lock");
     let before = std::fs::read_to_string(&lock).unwrap();
-    let model = cargo::load(&root.join("app")).unwrap();
+    let model = cargo::load(&root.join("app"), "").unwrap();
     let packages = model["packages"].as_object().unwrap();
     let app = packages.values().find(|p| p["name"] == "demo").unwrap();
     let edge = &app["dependencies"][0];
@@ -84,6 +84,76 @@ fn cargo_graph_matches_the_resolved_member_its_source_and_its_locked_entry() {
         "name = \"badges\""
     );
     assert_eq!(before, std::fs::read_to_string(lock).unwrap());
+}
+
+#[test]
+fn cargo_lists_real_target_sources_and_resolves_the_selected_features() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(root.join("Cargo.toml"), "[package]\nname='demo'\nversion='0.1.0'\nedition='2021'\n[workspace]\nmembers=['derive']\n[features]\nbright=[]\n[[example]]\nname='display'\nrequired-features=['bright']\n").unwrap();
+    for file in [
+        "src/lib.rs",
+        "src/main.rs",
+        "examples/display.rs",
+        "tests/api.rs",
+        "benches/timing.rs",
+        "build.rs",
+        "derive/src/lib.rs",
+    ] {
+        let path = root.join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "").unwrap();
+    }
+    fs::write(
+        root.join("derive/Cargo.toml"),
+        "[package]\nname='derive'\nversion='0.1.0'\nedition='2021'\n[lib]\nproc-macro=true\n",
+    )
+    .unwrap();
+    assert!(
+        std::process::Command::new("cargo")
+            .args(["generate-lockfile", "--offline"])
+            .current_dir(root)
+            .status()
+            .unwrap()
+            .success()
+    );
+    for features in ["", "bright"] {
+        let model = cargo::load(root, features).unwrap();
+        let members: Vec<_> = model["members"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|id| &model["packages"][id.as_str().unwrap()])
+            .collect();
+        let package = members.iter().find(|p| p["name"] == "demo").unwrap();
+        let active = package["activeFeatures"].as_array().unwrap();
+        assert_eq!(active.iter().any(|v| v == "bright"), !features.is_empty());
+        for (kind, file) in [
+            ("lib", "src/lib.rs"),
+            ("bin", "src/main.rs"),
+            ("example", "examples/display.rs"),
+            ("test", "tests/api.rs"),
+            ("bench", "benches/timing.rs"),
+            ("proc-macro", "derive/src/lib.rs"),
+            ("custom-build", "build.rs"),
+        ] {
+            let target = members
+                .iter()
+                .flat_map(|p| p["buildTargets"].as_array().unwrap())
+                .find(|t| t["kind"] == kind)
+                .unwrap();
+            assert_eq!(
+                Path::new(target["source"].as_str().unwrap())
+                    .canonicalize()
+                    .unwrap(),
+                root.join(file).canonicalize().unwrap()
+            );
+            assert_eq!(target["edition"], "2021");
+            if kind == "example" {
+                assert_eq!(target["requires"], json!(["bright"]));
+            }
+        }
+    }
 }
 
 #[test]
@@ -263,7 +333,7 @@ fn opening_a_new_cargo_project_lists_declarations_without_writing_a_lockfile() {
     fs::create_dir(root.join("src")).unwrap();
     fs::write(root.join("src/lib.rs"), "").unwrap();
     fs::write(root.join("Cargo.toml"),"[package]\nname='fresh'\nversion='0.1.0'\nedition='2021'\n[dev-dependencies]\nprobe={package='unknown-package',version='7.0'}").unwrap();
-    let model = cargo::load(root).unwrap();
+    let model = cargo::load(root, "").unwrap();
     let member = model["members"][0].as_str().unwrap();
     let edge = &model["packages"][member]["dependencies"][0];
     assert_eq!(edge["alias"], "probe");
